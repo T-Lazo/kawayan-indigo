@@ -8,6 +8,17 @@ const nextConfig: NextConfig = {
       new URL("https://cdn.shopify.com/s/files/1/0952/0431/1426/files/**"),
     ],
   },
+  // Old Shopify routes keep working after the move.
+  async redirects() {
+    return [
+      { source: "/pages/products", destination: "/shop", permanent: true },
+      { source: "/collections/all", destination: "/shop", permanent: true },
+      { source: "/products/k1indigo", destination: "/products/haligi-01", permanent: true },
+      { source: "/pages/about-us", destination: "/about", permanent: true },
+      { source: "/pages/demim-care", destination: "/denim-care", permanent: true },
+      { source: "/pages/contact", destination: "/contact", permanent: true },
+    ];
+  },
   turbopack: {
     root: __dirname,
     rules: {
