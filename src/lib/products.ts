@@ -124,8 +124,8 @@ export const products: Product[] = [
       position: "50% 60%",
     },
     images: [
-      photo("DSCF2926.jpg", 3506, 6232, "Haligi-01 worn by two models against a dark wall"),
-      photo("DSCF2915-1.jpg", 3506, 6232, "Haligi-01, full length"),
+      { ...photo("DSCF2926.jpg", 3506, 6232, "Haligi-01 worn by two models against a dark wall"), position: "50% 100%" },
+      { ...photo("DSCF2915-1.jpg", 3506, 6232, "Haligi-01, full length"), position: "50% 100%" },
       photo("dji_mimo_20251229_175922_266_1767031639897_photo.jpg", 1536, 1920, "Haligi-01 laid flat, front, with the printed waistband lining"),
       photo("dji_mimo_20251229_175758_264_1767031736869_photo.jpg", 1536, 1920, "Haligi-01 with the button fly open, showing the crane-print lining"),
       photo("dji_mimo_20251229_180206_267_1767031637577_photo.jpg", 1536, 1920, "Haligi-01 laid flat, back, with the leather patch"),

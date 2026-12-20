@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { policies } from "@/lib/policies";
 import { products } from "@/lib/products";
+import { site } from "@/lib/site";
 
 const columns = [
   {
@@ -19,12 +21,7 @@ const columns = [
   },
   {
     title: "Policies",
-    links: [
-      { href: "/policies/shipping-policy", label: "Shipping" },
-      { href: "/policies/refund-policy", label: "Refunds" },
-      { href: "/policies/privacy-policy", label: "Privacy" },
-      { href: "/policies/terms-of-service", label: "Terms of service" },
-    ],
+    links: policies.map((p) => ({ href: `/policies/${p.slug}`, label: p.label })),
   },
 ];
 
@@ -39,7 +36,7 @@ export async function SiteFooter() {
             Raw selvedge denim, made to order. Named after the Philippines, built for years of wear.
           </p>
           <a
-            href="https://www.instagram.com/kawayan.indigo/"
+            href={site.instagram}
             className="mt-5 inline-block font-label text-[15px] font-semibold underline decoration-rule underline-offset-4 hover:decoration-bone"
           >
             Instagram
