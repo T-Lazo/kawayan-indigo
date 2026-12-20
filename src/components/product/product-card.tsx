@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { formatPrice, type Product } from "@/lib/products";
+import { formatPrice, photoStyle, type Product } from "@/lib/products";
 
 /** Shop card: the photo stays clean; name, meaning and price sit underneath it. */
 export function ProductCard({ product, sizes }: { product: Product; sizes: string }) {
@@ -14,7 +14,7 @@ export function ProductCard({ product, sizes }: { product: Product; sizes: strin
           alt={card.alt}
           fill
           sizes={sizes}
-          style={{ objectPosition: card.position }}
+          style={photoStyle(card)}
           className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
         />
         <span

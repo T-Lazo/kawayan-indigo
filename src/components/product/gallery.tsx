@@ -1,5 +1,5 @@
 import Image from "next/image";
-import type { Photo } from "@/lib/products";
+import { photoStyle, type Photo } from "@/lib/products";
 
 /**
  * Swipeable row on phones; on wider screens the first photo runs full width and the rest sit in pairs.
@@ -31,7 +31,7 @@ export function Gallery({ images }: { images: Photo[] }) {
               preload={i === 0}
               fetchPriority={i === 0 ? "high" : undefined}
               sizes={wide ? "(min-width: 768px) 55vw, 86vw" : "(min-width: 768px) 28vw, 86vw"}
-              style={{ objectPosition: img.position }}
+              style={photoStyle(img)}
               className="object-cover"
             />
           </div>

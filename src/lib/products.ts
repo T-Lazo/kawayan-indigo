@@ -3,6 +3,8 @@
  * Option values marked "placeholder" still need checking against the live product options.
  */
 
+import type { CSSProperties } from "react";
+
 const CDN = "https://cdn.shopify.com/s/files/1/0952/0431/1426/files";
 
 export type Photo = {
@@ -12,6 +14,8 @@ export type Photo = {
   alt: string;
   /** CSS object-position for cropped views. */
   position?: string;
+  /** Mirrored on screen to choose which way a street shot faces. */
+  flip?: boolean;
 };
 
 export type Product = {
@@ -34,11 +38,23 @@ export type Product = {
   images: Photo[];
 };
 
+const MIRRORED = new Set(["DSCF2926.jpg", "DSCF2657-1_0242be4b-e1ef-4107-a771-f388d7b82167.jpg"]);
+
 export const photo = (file: string, width: number, height: number, alt: string): Photo => ({
   src: `${CDN}/${file}`,
   width,
   height,
   alt,
+  ...(MIRRORED.has(file) && { flip: true }),
+});
+
+/**
+ * Inline style for a cropped photo. The mirror uses `transform`, which stacks with Tailwind's
+ * `scale` utilities, so hover zooms don't undo it.
+ */
+export const photoStyle = (p: Photo): CSSProperties => ({
+  objectPosition: p.position,
+  transform: p.flip ? "scaleX(-1)" : undefined,
 });
 
 export const products: Product[] = [
