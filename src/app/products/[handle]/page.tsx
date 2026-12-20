@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { BuyBox } from "@/components/product/buy-box";
 import { Gallery } from "@/components/product/gallery";
 import { ProductCard } from "@/components/product/product-card";
 import { formatPrice, getProduct, products } from "@/lib/products";
@@ -95,6 +96,7 @@ async function ProductView({ params }: { params: PageProps<"/products/[handle]">
               <p className="mt-1.5 max-w-[42ch] text-xl leading-snug">{product.meaning.definition}</p>
             </div>
 
+            <BuyBox product={product} />
 
             <div className="mt-10 border-t border-rule pt-6">
               <h2 className="font-label text-[15px] font-semibold">Details</h2>
