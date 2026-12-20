@@ -5,6 +5,7 @@ import { Cross1Icon, HamburgerMenuIcon } from "@radix-ui/react-icons";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useCart } from "@/components/cart/cart-context";
 import { BagIcon } from "@/components/icons";
 
 const primaryLinks = [
@@ -22,6 +23,7 @@ export function SiteHeader() {
   const overHero = pathname === "/";
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const { count, setOpen: setCartOpen } = useCart();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -89,8 +91,21 @@ export function SiteHeader() {
           <Link href="/contact" className="hidden hover:text-white md:inline">
             Contact
           </Link>
-          <button type="button" aria-label="Open bag" className="-mr-2 inline-flex size-11 items-center justify-center">
+          <button
+            type="button"
+            aria-label={count ? `Open bag, ${count} ${count === 1 ? "item" : "items"}` : "Open bag"}
+            onClick={() => setCartOpen(true)}
+            className="relative -mr-2 inline-flex size-11 items-center justify-center"
+          >
             <BagIcon />
+            {count > 0 && (
+              <span
+                aria-hidden
+                className="absolute top-1 right-0.5 grid min-w-[18px] place-items-center rounded-full bg-bone px-1 font-label text-[11px] leading-[18px] font-semibold text-night"
+              >
+                {count}
+              </span>
+            )}
           </button>
         </div>
       </div>

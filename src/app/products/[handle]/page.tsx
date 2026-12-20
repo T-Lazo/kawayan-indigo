@@ -1,0 +1,134 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
+import { notFound } from "next/navigation";
+import { BuyBox } from "@/components/product/buy-box";
+import { Gallery } from "@/components/product/gallery";
+import { ProductCard } from "@/components/product/product-card";
+import { formatPrice, getProduct, products } from "@/lib/products";
+
+export function generateStaticParams() {
+  return products.map((p) => ({ handle: p.handle }));
+}
+
+export async function generateMetadata({ params }: PageProps<"/products/[handle]">): Promise<Metadata> {
+  const product = getProduct((await params).handle);
+  if (!product) return {};
+  const [lead] = product.images;
+  return {
+    title: product.name,
+    description: `${product.weight} raw denim jeans, ${formatPrice(product.price)}, made to order. ${product.meaning.definition}`,
+    alternates: { canonical: `/products/${product.handle}` },
+    openGraph: { images: [{ url: lead.src, width: lead.width, height: lead.height, alt: lead.alt }] },
+  };
+}
+
+/** Params are read inside Suspense so every product link shares one prefetched shell. */
+export default function ProductPage({ params }: PageProps<"/products/[handle]">) {
+  return (
+    <Suspense fallback={<ProductSkeleton />}>
+      <ProductView params={params} />
+    </Suspense>
+  );
+}
+
+function ProductSkeleton() {
+  return (
+    <div aria-hidden className="mx-auto max-w-[1440px] md:grid md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:gap-10 md:px-12 md:pt-10 lg:gap-16">
+      <div className="aspect-[4/5] bg-night-2" />
+      <div className="space-y-5 px-5 pt-8 md:px-0 md:pt-0">
+        <div className="h-4 w-32 bg-night-2" />
+        <div className="h-20 w-3/4 bg-night-2" />
+        <div className="h-12 w-full bg-night-2" />
+      </div>
+    </div>
+  );
+}
+
+async function ProductView({ params }: { params: PageProps<"/products/[handle]">["params"] }) {
+  const product = getProduct((await params).handle);
+  if (!product) notFound();
+
+  const others = products.filter((p) => p.handle !== product.handle);
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    description: product.description.join(" "),
+    image: product.images.map((img) => img.src),
+    brand: { "@type": "Brand", name: "Kawayan Indigo" },
+    offers: {
+      "@type": "Offer",
+      price: product.price.toFixed(2),
+      priceCurrency: "EUR",
+      availability: product.available ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      url: `https://kawayanindigo.com/products/${product.handle}`,
+    },
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
+
+      <div className="mx-auto max-w-[1440px] md:grid md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:gap-10 md:px-12 md:pt-10 lg:gap-16">
+        <Gallery images={product.images} />
+
+        <div className="px-5 pt-8 pb-16 md:px-0 md:pt-0">
+          <div className="md:sticky md:top-[calc(var(--header-h)+32px)]">
+            <nav aria-label="Breadcrumb" className="font-label text-sm text-muted">
+              <Link href="/shop" className="hover:text-bone">
+                Shop
+              </Link>{" "}
+              / <span aria-current="page">{product.name}</span>
+            </nav>
+            <p className="mt-4 font-label text-[15px] text-muted">
+              {product.weight} · {product.available ? "Made to order" : "Sold out"}
+            </p>
+            <div className="mt-2 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-rule pb-6">
+              <h1 className="font-display text-[clamp(3.5rem,17vw,4.5rem)] leading-[0.88] font-black whitespace-nowrap uppercase lg:text-8xl">{product.name}</h1>
+              <p className="font-display text-4xl leading-none font-extrabold lg:text-5xl">{formatPrice(product.price)}</p>
+            </div>
+            <div className="mt-5">
+              <p className="font-label text-sm font-semibold text-thread">{product.meaning.language}</p>
+              <p className="mt-1.5 max-w-[42ch] text-xl leading-snug">{product.meaning.definition}</p>
+            </div>
+
+            <BuyBox product={product} />
+
+            <div className="mt-10 border-t border-rule pt-6">
+              <h2 className="font-label text-[15px] font-semibold">Details</h2>
+              <ul className="mt-3 space-y-2.5 text-base leading-relaxed text-[#ddd8c8]">
+                {product.description.map((line) => (
+                  <li key={line} className="flex gap-3">
+                    <span aria-hidden className="mt-[0.7em] h-px w-3 shrink-0 bg-thread" />
+                    {line}
+                  </li>
+                ))}
+              </ul>
+              <Link
+                href="/denim-care"
+                className="mt-5 inline-block font-label text-[15px] font-semibold underline decoration-rule underline-offset-4 hover:decoration-bone"
+              >
+                How to care for raw denim
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {others.length > 0 && (
+        <section className="mx-auto max-w-[1440px] border-t border-rule px-5 pt-14 pb-24 md:px-12">
+          <h2 className="font-display text-5xl leading-[0.95] font-extrabold uppercase md:text-6xl">More from Kawayan Indigo</h2>
+          <div className="mt-8 grid gap-6 md:grid-cols-2">
+            {others.map((p) => (
+              <ProductCard key={p.handle} product={p} sizes="(min-width: 768px) 50vw, 100vw" />
+            ))}
+          </div>
+        </section>
+      )}
+    </>
+  );
+}

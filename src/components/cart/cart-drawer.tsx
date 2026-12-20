@@ -1,0 +1,113 @@
+"use client";
+
+import { Drawer } from "@base-ui/react/drawer";
+import { Cross1Icon, MinusIcon, PlusIcon } from "@radix-ui/react-icons";
+import Link from "next/link";
+import { useCart } from "@/components/cart/cart-context";
+import { formatPrice } from "@/lib/products";
+
+export function CartDrawer() {
+  const { lines, subtotal, open, setOpen, setQuantity, remove } = useCart();
+
+  return (
+    <Drawer.Root swipeDirection="right" open={open} onOpenChange={setOpen}>
+      <Drawer.Portal>
+        <Drawer.Backdrop className="fixed inset-0 z-50 bg-black opacity-[calc(0.6*(1-var(--drawer-swipe-progress)))] transition-opacity duration-300 data-ending-style:opacity-0 data-starting-style:opacity-0" />
+        <Drawer.Viewport className="fixed inset-0 z-50 flex items-stretch justify-end">
+          <Drawer.Popup className="flex h-full w-[min(26rem,92vw)] flex-col border-l border-rule bg-night outline-none [transform:translateX(var(--drawer-swipe-movement-x))] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] data-ending-style:[transform:translateX(100%)] data-starting-style:[transform:translateX(100%)]">
+            <div className="flex h-(--header-h) shrink-0 items-center justify-between border-b border-rule px-6">
+              <Drawer.Title className="font-display text-3xl font-extrabold uppercase">Your bag</Drawer.Title>
+              <Drawer.Close aria-label="Close bag" className="-mr-2 inline-flex size-11 items-center justify-center">
+                <Cross1Icon width={20} height={20} />
+              </Drawer.Close>
+            </div>
+
+            {lines.length === 0 ? (
+              <div className="flex flex-1 flex-col items-start gap-6 px-6 py-10">
+                <Drawer.Description className="text-muted">Your bag is empty.</Drawer.Description>
+                <Link
+                  href="/shop"
+                  onClick={() => setOpen(false)}
+                  className="inline-flex h-[54px] items-center border-[1.5px] border-bone px-7 text-[15px] font-semibold"
+                >
+                  Shop the jeans
+                </Link>
+              </div>
+            ) : (
+              <>
+                <Drawer.Description className="sr-only">
+                  {lines.length} {lines.length === 1 ? "item" : "items"} in your bag
+                </Drawer.Description>
+                <ul className="flex-1 divide-y divide-rule overflow-y-auto overscroll-contain px-6">
+                  {lines.map((line) => (
+                    <li key={line.id} className="py-6">
+                      <div className="flex items-start justify-between gap-4">
+                        <div>
+                          <p className="font-display text-2xl leading-none font-extrabold uppercase">{line.name}</p>
+                          <p className="mt-2 font-label text-[15px] text-muted">
+                            Waist {line.waist} · Inseam {line.inseam} · {line.fit}
+                          </p>
+                          <p className="font-label text-[15px] text-muted">
+                            Leather tag: <span className="text-bone">{line.tag}</span>
+                          </p>
+                        </div>
+                        <p className="font-display text-2xl leading-none font-extrabold">
+                          {formatPrice(line.price * line.quantity)}
+                        </p>
+                      </div>
+                      <div className="mt-4 flex items-center justify-between">
+                        <div className="flex items-center border border-rule">
+                          <button
+                            type="button"
+                            aria-label={`One fewer ${line.name}`}
+                            onClick={() => setQuantity(line.id, line.quantity - 1)}
+                            className="inline-flex size-10 items-center justify-center"
+                          >
+                            <MinusIcon />
+                          </button>
+                          <span aria-live="polite" className="w-8 text-center font-label">
+                            {line.quantity}
+                          </span>
+                          <button
+                            type="button"
+                            aria-label={`One more ${line.name}`}
+                            onClick={() => setQuantity(line.id, line.quantity + 1)}
+                            className="inline-flex size-10 items-center justify-center"
+                          >
+                            <PlusIcon />
+                          </button>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => remove(line.id)}
+                          className="font-label text-[15px] text-muted underline underline-offset-4 hover:text-bone"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                <div className="border-t border-rule px-6 pt-5 pb-7">
+                  <div className="flex items-baseline justify-between">
+                    <span className="font-label text-[15px] text-muted">Subtotal</span>
+                    <span className="font-display text-3xl font-extrabold">{formatPrice(subtotal)}</span>
+                  </div>
+                  <p className="mt-1 font-label text-sm text-muted">Shipping is worked out at checkout.</p>
+                  <button
+                    type="button"
+                    disabled
+                    className="mt-5 h-[54px] w-full border-[1.5px] border-bone bg-bone text-[15px] font-semibold text-night disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    Checkout
+                  </button>
+                  <p className="mt-2 text-center font-label text-sm text-muted">Checkout isn&apos;t connected yet.</p>
+                </div>
+              </>
+            )}
+          </Drawer.Popup>
+        </Drawer.Viewport>
+      </Drawer.Portal>
+    </Drawer.Root>
+  );
+}

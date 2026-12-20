@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { formatPrice, getProduct, photo } from "@/lib/products";
+import { formatPrice, getProduct, photo, photoStyle } from "@/lib/products";
 
 const hero = photo("DSCF2158.jpg", 3120, 2080, "Stacked pairs of raw selvedge jeans showing gold pocket stitching");
 
@@ -90,7 +90,14 @@ export default function Home() {
         <div className="mt-8 grid grid-cols-2 gap-1 md:mt-10 md:grid-cols-4">
           {lookbook.map((img) => (
             <div key={img.src} className="relative aspect-[3/5] overflow-hidden">
-              <Image src={img.src} alt={img.alt} fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover" />
+              <Image
+                src={img.src}
+                alt={img.alt}
+                fill
+                sizes="(min-width: 768px) 25vw, 50vw"
+                style={photoStyle(img)}
+                className="object-cover"
+              />
             </div>
           ))}
         </div>
