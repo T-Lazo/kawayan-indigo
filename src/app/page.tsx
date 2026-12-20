@@ -1,10 +1,20 @@
 import Image from "next/image";
 import Link from "next/link";
-import { photo } from "@/lib/products";
+import { formatPrice, getProduct, photo } from "@/lib/products";
 
 const hero = photo("DSCF2158.jpg", 3120, 2080, "Stacked pairs of raw selvedge jeans showing gold pocket stitching");
 
+const lookbook = [
+  photo("DSCF3152.jpg", 2621, 4660, "Kawayan Indigo jeans on the street"),
+  photo("DSCF2506.jpg", 3081, 5477, "Binakol worn outside a shopfront"),
+  photo("DSCF2657-1_0242be4b-e1ef-4107-a771-f388d7b82167.jpg", 3375, 6000, "Two people walking past a brick building in Binakol"),
+  photo("DSCF2926.jpg", 3506, 6232, "Haligi-01 worn by two models against a dark wall"),
+];
+
 export default function Home() {
+  const binakol = getProduct("binakol");
+  const haligi = getProduct("haligi-01");
+
   return (
     <>
       {/* Pulled up under the sticky header, which is transparent at the top of this page. */}
@@ -53,6 +63,36 @@ export default function Home() {
               </Link>
             </div>
           </div>
+        </div>
+      </section>
+
+      <div className="flex gap-12 overflow-hidden border-y border-rule px-5 py-[18px] font-label text-[15px] font-semibold whitespace-nowrap text-muted md:px-9">
+        {binakol && (
+          <span>
+            <b className="font-semibold text-bone">{binakol.name}</b> {binakol.weight} · {formatPrice(binakol.price)}
+          </span>
+        )}
+        {haligi && (
+          <span>
+            <b className="font-semibold text-bone">{haligi.name}</b> {haligi.available ? formatPrice(haligi.price) : "sold out"}
+          </span>
+        )}
+        <span>Made to order</span>
+        <span>Based in Ireland</span>
+        <span>Custom leather tag</span>
+      </div>
+
+      <section id="lookbook" className="scroll-mt-(--header-h) pt-16 md:pt-24">
+        <div className="mx-auto flex max-w-[1440px] items-end justify-between gap-6 px-5 md:px-12">
+          <h2 className="font-display text-5xl leading-[0.95] font-extrabold uppercase md:text-7xl">Lookbook</h2>
+          <p className="hidden font-label text-[15px] text-muted md:block">From the street shoots</p>
+        </div>
+        <div className="mt-8 grid grid-cols-2 gap-1 md:mt-10 md:grid-cols-4">
+          {lookbook.map((img) => (
+            <div key={img.src} className="relative aspect-[3/5] overflow-hidden">
+              <Image src={img.src} alt={img.alt} fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover" />
+            </div>
+          ))}
         </div>
       </section>
     </>
