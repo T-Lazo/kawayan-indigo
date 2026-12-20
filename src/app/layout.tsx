@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Archivo, Archivo_Narrow, Big_Shoulders } from "next/font/google";
+import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
 const display = Big_Shoulders({
@@ -34,6 +35,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${display.variable} ${sans.variable} ${label.variable} antialiased`}>
       <body className="flex min-h-svh flex-col">
+        <a
+          href="#main"
+          className="sr-only z-50 bg-bone px-4 py-3 font-semibold text-night focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        >
+          Skip to content
+        </a>
+        <SiteHeader />
         <main id="main" className="flex-1">
           {children}
         </main>
