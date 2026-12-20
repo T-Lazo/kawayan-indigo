@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+/* Colours sampled from the brand's own photography. */
+@theme {
+  --color-night: #151314;
+  --color-night-2: #1d1b1d;
+  --color-indigo: #151a2c;
+  --color-bone: #f4f0dc;
+  --color-bone-2: #e6d7b7;
+  --color-thread: #b18f49;
+  --color-selvedge: #a20708;
+  --color-muted: #a8a294;
+  --color-ink-soft: #2b2724;
+  --color-rule: rgb(244 240 220 / 0.16);
+}
+
+@theme inline {
+  --font-display: var(--font-big-shoulders), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --font-label: var(--font-archivo-narrow), "Arial Narrow", sans-serif;
+}
+
+:root {
+  --header-h: 88px;
+}
+
+body {
+  background: var(--color-night);
+  color: var(--color-bone);
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-bone);
+  outline-offset: 3px;
+}
+
+/* The logo is a single-colour mark that takes the surrounding text colour. */
+.logo-mark {
+  display: inline-block;
+  aspect-ratio: 1833 / 922;
+  background-color: currentColor;
+  mask: url("/logo.svg") center / contain no-repeat;
+}
