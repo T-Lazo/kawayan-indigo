@@ -47,9 +47,11 @@ export function CartDrawer() {
                           <p className="mt-2 font-label text-[15px] text-muted">
                             Waist {line.waist} · Inseam {line.inseam} · {line.fit}
                           </p>
-                          <p className="font-label text-[15px] text-muted">
-                            Leather tag: <span className="text-bone">{line.tag}</span>
-                          </p>
+                          {line.tag && (
+                            <p className="font-label text-[15px] text-muted">
+                              Leather tag: <span className="text-bone">{line.tag}</span>
+                            </p>
+                          )}
                         </div>
                         <p className="font-display text-2xl leading-none font-extrabold">
                           {formatPrice(line.price * line.quantity)}

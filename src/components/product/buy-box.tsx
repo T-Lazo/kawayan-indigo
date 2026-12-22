@@ -24,7 +24,7 @@ export function BuyBox({ product }: { product: Product }) {
   const [tried, setTried] = useState(false);
 
   const cleanTag = tag.trim().toUpperCase();
-  const missing = [!waist && "a waist size", !inseam && "an inseam", !fit && "a fit", !cleanTag && "the letters for your tag"].filter(
+  const missing = [!waist && "a waist size", !inseam && "an inseam", !fit && "a fit", options.tagMaxLength && !cleanTag && "the name for your tag"].filter(
     Boolean,
   );
   // Only nag after a submit attempt, then update live as each choice is made.
@@ -38,7 +38,7 @@ export function BuyBox({ product }: { product: Product }) {
       return;
     }
     setTried(false);
-    add({ handle: product.handle, name: product.name, price: product.price, waist: waist!, inseam: inseam!, fit: fit!, tag: cleanTag });
+    add({ handle: product.handle, name: product.name, price: product.price, waist: waist!, inseam: inseam!, fit: fit!, ...(options.tagMaxLength && { tag: cleanTag }) });
   }
 
   return (
@@ -46,7 +46,7 @@ export function BuyBox({ product }: { product: Product }) {
       <OptionGroup label="Waist" unit="inches" values={options.waist} value={waist} onChange={setWaist} disabled={!available} />
       <OptionGroup
         label="Inseam"
-        unit={options.inseam.length === 1 ? "inches · shorter on request" : "inches"}
+        unit="inches"
         values={options.inseam}
         value={inseam}
         onChange={setInseam}
@@ -54,28 +54,30 @@ export function BuyBox({ product }: { product: Product }) {
       />
       <OptionGroup label="Fit" values={options.fit} value={fit} onChange={setFit} disabled={!available} />
 
-      <Field.Root disabled={!available} className="mt-7">
-        <Field.Label className="font-label text-[15px] font-semibold">Letters for your leather tag</Field.Label>
-        <div className="mt-2.5 flex gap-3">
-          <Field.Control
-            value={tag}
-            onChange={(e) => setTag(e.target.value.replace(/[^\p{L} .'&-]/gu, ""))}
-            maxLength={options.tagMaxLetters}
-            autoComplete="off"
-            placeholder="Your name or initials"
-            className="h-[54px] min-w-0 flex-1 border-[1.5px] border-[#77736b] bg-night-2 px-4 font-label text-lg tracking-wide text-bone uppercase placeholder:text-[#8f8a80] placeholder:normal-case focus:border-bone focus:outline-none data-disabled:cursor-not-allowed data-disabled:border-[#2e2c2b] data-disabled:text-[#77736b]"
-          />
-          <div
-            aria-hidden
-            className={`grid h-[54px] w-[104px] shrink-0 ${available ? "" : "opacity-35 grayscale"} place-items-center overflow-hidden rounded-[3px] border border-[#6b3d24] bg-[linear-gradient(135deg,#9a5c3a,#7c4529)] px-2 font-display text-xl font-extrabold tracking-[0.08em] whitespace-nowrap text-bone shadow-[inset_0_0_0_3px_rgb(0_0_0/.12)]`}
-          >
-            <span className="truncate">{cleanTag || "KI"}</span>
+      {options.tagMaxLength && (
+        <Field.Root disabled={!available} className="mt-7">
+          <Field.Label className="font-label text-[15px] font-semibold">Name for your leather tag</Field.Label>
+          <div className="mt-2.5 flex gap-3">
+            <Field.Control
+              value={tag}
+              onChange={(e) => setTag(e.target.value.replace(/[^\p{L}\p{N} ]/gu, ""))}
+              maxLength={options.tagMaxLength}
+              autoComplete="off"
+              placeholder="Your name or initials"
+              className="h-[54px] min-w-0 flex-1 border-[1.5px] border-[#77736b] bg-night-2 px-4 font-label text-lg tracking-wide text-bone uppercase placeholder:text-[#8f8a80] placeholder:normal-case focus:border-bone focus:outline-none data-disabled:cursor-not-allowed data-disabled:border-[#2e2c2b] data-disabled:text-[#77736b]"
+            />
+            <div
+              aria-hidden
+              className={`grid h-[54px] w-[104px] shrink-0 ${available ? "" : "opacity-35 grayscale"} place-items-center overflow-hidden rounded-[3px] border border-[#6b3d24] bg-[linear-gradient(135deg,#9a5c3a,#7c4529)] px-2 font-display text-xl font-extrabold tracking-[0.08em] whitespace-nowrap text-bone shadow-[inset_0_0_0_3px_rgb(0_0_0/.12)]`}
+            >
+              <span className="truncate">{cleanTag || "KI"}</span>
+            </div>
           </div>
-        </div>
-        <Field.Description className="mt-2 font-label text-sm text-muted">
-          Up to {options.tagMaxLetters} letters, stamped into the leather patch.
-        </Field.Description>
-      </Field.Root>
+          <Field.Description className="mt-2 font-label text-sm text-muted">
+            Up to {options.tagMaxLength} letters or numbers, stamped into the leather tag.
+          </Field.Description>
+        </Field.Root>
+      )}
 
       <p role="alert" className="mt-4 min-h-6 font-label text-[15px] font-semibold text-[#e8b4a0]">
         {error}
