@@ -46,7 +46,7 @@ export function BuyBox({ product }: { product: Product }) {
       <OptionGroup label="Waist" unit="inches" values={options.waist} value={waist} onChange={setWaist} disabled={!available} />
       <OptionGroup
         label="Inseam"
-        unit={options.inseam.length === 1 ? "inches · shorter on request" : "inches"}
+        unit="inches"
         values={options.inseam}
         value={inseam}
         onChange={setInseam}

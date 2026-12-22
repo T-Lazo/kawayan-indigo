@@ -1,6 +1,6 @@
 /**
  * Mock catalogue, mirroring the live store until the commerce backend is connected.
- * Option values marked "placeholder" still need checking against the live product options.
+ * Options match the choices offered on the live product pages.
  */
 
 import type { CSSProperties } from "react";
@@ -77,9 +77,9 @@ export const products: Product[] = [
       "Custom leather tag with the logo. Raw denim: expect 1–3% shrinkage on the first wash.",
     ],
     options: {
-      waist: [28, 29, 30, 31, 32, 33, 34, 36, 38], // placeholder
-      inseam: [30, 32, 34], // placeholder
-      fit: ["Straight", "Wide leg"],
+      waist: [30, 32, 34, 36, 38],
+      inseam: [28, 29, 30, 31, 32],
+      fit: ["Straight cut", "Wide leg"],
     },
     card: {
       ...photo("DSCF2657-1_0242be4b-e1ef-4107-a771-f388d7b82167.jpg", 3375, 6000, "Two people walking past a brick building in Binakol"),
@@ -115,7 +115,7 @@ export const products: Product[] = [
     ],
     options: {
       waist: [30, 32, 34, 36, 38],
-      inseam: [32],
+      inseam: [28, 29, 30, 31, 32],
       fit: ["Wide leg"],
       tagMaxLength: 10,
     },
