@@ -17,6 +17,9 @@ const nextConfig: NextConfig = {
       { source: "/pages/about-us", destination: "/about", permanent: true },
       { source: "/pages/demim-care", destination: "/denim-care", permanent: true },
       { source: "/pages/contact", destination: "/contact", permanent: true },
+      { source: "/pages/home", destination: "/", permanent: true },
+      { source: "/collections/general-clothes-example-products", destination: "/shop", permanent: true },
+      { source: "/blogs/news", destination: "/", permanent: true },
     ];
   },
   turbopack: {

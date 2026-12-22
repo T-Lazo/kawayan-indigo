@@ -79,7 +79,7 @@ export const products: Product[] = [
       waist: [28, 29, 30, 31, 32, 33, 34, 36, 38], // placeholder
       inseam: [30, 32, 34], // placeholder
       fit: ["Straight", "Wide leg"],
-      tagMaxLetters: 10, // placeholder: the live store sets no limit
+      tagMaxLetters: 10, // placeholder
     },
     card: {
       ...photo("DSCF2657-1_0242be4b-e1ef-4107-a771-f388d7b82167.jpg", 3375, 6000, "Two people walking past a brick building in Binakol"),
@@ -117,7 +117,7 @@ export const products: Product[] = [
       waist: [30, 32, 34, 36, 38],
       inseam: [32],
       fit: ["Wide leg"],
-      tagMaxLetters: 10, // placeholder: the live store sets no limit
+      tagMaxLetters: 10, // placeholder
     },
     card: {
       ...photo("DSCF2926.jpg", 3506, 6232, "Haligi-01 worn by two models against a dark wall"),

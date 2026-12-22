@@ -4,6 +4,7 @@ import { CartProvider } from "@/components/cart/cart-context";
 import { CartDrawer } from "@/components/cart/cart-drawer";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { site } from "@/lib/site";
 import "./globals.css";
 
 const display = Big_Shoulders({
@@ -25,7 +26,7 @@ const label = Archivo_Narrow({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://kawayanindigo.com"),
+  metadataBase: new URL(site.url),
   title: {
     default: "Kawayan Indigo · Raw selvedge denim, made to order",
     template: "%s · Kawayan Indigo",

@@ -11,6 +11,24 @@ const lookbook = [
   photo("DSCF2926.jpg", 3506, 6232, "Haligi-01 worn by two models against a dark wall"),
 ];
 
+const steps = [
+  {
+    photo: photo("DSCF4011.jpg", 2080, 3120, "Leather patch debossed with the carabao logo"),
+    title: "Your measurements",
+    text: "Waist, inseam and fit, picked on the product page, plus the letters for your leather tag.",
+  },
+  {
+    photo: photo("DSCF4009.jpg", 2080, 3120, "Coin pocket with copper rivets and gold stitching"),
+    title: "Copper and thread",
+    text: "Copper rivets and gold contrast stitching on raw selvedge denim.",
+  },
+  {
+    photo: photo("DSCF4013.jpg", 2080, 3120, "Binakol inside out: woven pocket bags and selvedge seams"),
+    title: "Sewn for you",
+    text: "Your pair takes 2–4 weeks to make, then 1–3 working days to reach you in Ireland.",
+  },
+];
+
 export default function Home() {
   const binakol = getProduct("binakol");
   const haligi = getProduct("haligi-01");
@@ -30,37 +48,40 @@ export default function Home() {
         />
         <div
           aria-hidden
-          className="absolute inset-0 bg-[linear-gradient(rgb(10_9_10/.55)_0%,rgb(10_9_10/.1)_14%,rgb(10_9_10/.1)_26%,rgb(10_9_10/.64)_48%,rgb(10_9_10/.88)_100%)] md:bg-[linear-gradient(rgb(10_9_10/.55)_0%,rgb(10_9_10/.1)_14%,rgb(10_9_10/.1)_40%,rgb(10_9_10/.55)_66%,rgb(10_9_10/.82)_100%)]"
+          className="absolute inset-0 bg-[linear-gradient(rgb(10_9_10/.55)_0%,rgb(10_9_10/.1)_14%)]"
         />
-        <div className="absolute inset-x-0 bottom-0 mx-auto grid max-w-[1440px] items-end gap-7 px-5 pb-10 md:grid-cols-[1.5fr_1fr] md:gap-12 md:px-12 md:pb-14">
-          <div>
-            <p className="mb-4 font-label text-sm font-medium text-thread md:mb-5">
-              Common Thread runway · Dublin Independent Fashion Week 2026
-            </p>
-            <h1 className="font-display text-[clamp(64px,9vw,128px)] leading-[0.88] font-black uppercase">
-              Denim made
-              <br />
-              to measure.
-            </h1>
-          </div>
-          <div>
-            <p className="max-w-[36ch] text-lg leading-relaxed md:text-xl">
-              Raw selvedge denim, made to order in your size. Every pair is named after something from the
-              Philippines.
-            </p>
-            <div className="mt-6 flex gap-3 md:mt-7">
-              <Link
-                href="/shop"
-                className="inline-flex h-[54px] items-center border-[1.5px] border-bone bg-bone px-7 text-[15px] font-semibold text-night hover:bg-white"
-              >
-                Shop
-              </Link>
-              <Link
-                href="#lookbook"
-                className="inline-flex h-[54px] items-center border-[1.5px] border-bone bg-night/35 px-7 text-[15px] font-semibold"
-              >
-                Lookbook
-              </Link>
+        {/* The shade is sized by the copy, so the text stays readable however tall it wraps. */}
+        <div className="absolute inset-x-0 bottom-0 bg-[linear-gradient(rgb(10_9_10/0)_0px,rgb(10_9_10/.8)_120px,rgb(10_9_10/.88)_100%)] pt-32">
+          <div className="mx-auto grid max-w-[1440px] items-end gap-7 px-5 pb-10 md:grid-cols-[1.5fr_1fr] md:gap-12 md:px-12 md:pb-14">
+            <div>
+              <p className="mb-4 font-label text-sm font-medium text-thread md:mb-5">
+                Common Thread runway · Dublin Independent Fashion Week 2026
+              </p>
+              <h1 className="font-display text-[clamp(64px,9vw,128px)] leading-[0.88] font-black uppercase">
+                Denim made
+                <br />
+                to measure.
+              </h1>
+            </div>
+            <div>
+              <p className="max-w-[36ch] text-lg leading-relaxed md:text-xl">
+                Raw selvedge denim, made to order in your size. Every pair is named after something from the
+                Philippines.
+              </p>
+              <div className="mt-6 flex gap-3 md:mt-7">
+                <Link
+                  href="/shop"
+                  className="inline-flex h-[54px] items-center border-[1.5px] border-bone bg-bone px-7 text-[15px] font-semibold text-night hover:bg-white"
+                >
+                  Shop
+                </Link>
+                <Link
+                  href="#lookbook"
+                  className="inline-flex h-[54px] items-center border-[1.5px] border-bone bg-night/35 px-7 text-[15px] font-semibold"
+                >
+                  Lookbook
+                </Link>
+              </div>
             </div>
           </div>
         </div>
@@ -81,6 +102,41 @@ export default function Home() {
         <span>Based in Ireland</span>
         <span>Custom leather tag</span>
       </div>
+
+      <section className="bg-bone-2 py-16 text-night md:py-24">
+        <div className="mx-auto max-w-[1440px] px-5 md:px-12">
+          <div className="grid items-end gap-6 md:grid-cols-2 md:gap-12">
+            <h2 className="font-display text-[clamp(60px,8vw,88px)] leading-[0.9] font-black uppercase">
+              Made after
+              <br />
+              you order.
+            </h2>
+            <p className="max-w-[44ch] text-lg leading-relaxed text-ink-soft">
+              Each piece is cut and sewn once you&apos;ve chosen your size and the letters for your tag.
+            </p>
+          </div>
+          <ol className="mt-10 grid gap-10 md:mt-12 md:grid-cols-3 md:gap-6">
+            {steps.map((step, i) => (
+              <li key={step.title}>
+                <div className="relative aspect-[4/5] overflow-hidden">
+                  <Image
+                    src={step.photo.src}
+                    alt={step.photo.alt}
+                    fill
+                    sizes="(min-width: 768px) 33vw, 100vw"
+                    className="object-cover"
+                  />
+                </div>
+                <span aria-hidden className="mt-5 block font-display text-[44px] leading-none font-black">
+                  0{i + 1}
+                </span>
+                <h3 className="mt-2 font-display text-[28px] leading-none font-extrabold uppercase">{step.title}</h3>
+                <p className="mt-2 max-w-[34ch] text-[17px] leading-relaxed text-ink-soft">{step.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
 
       <section id="lookbook" className="scroll-mt-(--header-h) pt-16 md:pt-24">
         <div className="mx-auto flex max-w-[1440px] items-end justify-between gap-6 px-5 md:px-12">
