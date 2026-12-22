@@ -10,7 +10,7 @@ export type CartLine = {
   waist: number;
   inseam: number;
   fit: string;
-  tag: string;
+  tag?: string;
   quantity: number;
 };
 
