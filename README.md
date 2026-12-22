@@ -7,4 +7,44 @@ A website redesign for [Kawayan Indigo](https://kawayanindigo.com/), focused on 
 - **Framework:** Next.js & React
 - **UI & Styling:** Base UI & Tailwind CSS
 - **Color System & Icons:** Adobe Leonardo & Radix Icons
-- **Commerce:** Headless Shopify (Storefront API)
+- **Commerce:** Headless Shopify (Storefront API), planned. Products currently come from `src/lib/products.ts` and checkout is not connected yet.
+
+## Pages
+
+| Route | What it shows |
+|---|---|
+| `/` | Hero, how each pair is made, lookbook |
+| `/shop` | Every style |
+| `/products/[handle]` | Gallery, order options and details |
+| `/about`, `/denim-care`, `/contact` | The brand, the care guide and the contact form |
+| `/policies/[slug]` | Store policies, written in Markdown in `src/content/policies` |
+
+Old store addresses redirect to their new pages in `next.config.ts`.
+
+## Getting started
+
+```bash
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+Then open [http://localhost:3000](http://localhost:3000).
+
+### Environment variables
+
+| Name | Used for |
+|---|---|
+| `NEXT_PUBLIC_CONTACT_EMAIL` | Contact form, contact page and policies |
+| `NEXT_PUBLIC_CONTACT_PHONE` | Contact page and policies |
+
+Both are optional. When one is missing, the site leaves that detail out or points to another way to get in touch.
+
+### Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the development server |
+| `npm run build` | Create a production build |
+| `npm run start` | Serve the production build |
+| `npm run lint` | Run ESLint |
