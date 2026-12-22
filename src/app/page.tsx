@@ -15,7 +15,7 @@ const steps = [
   {
     photo: photo("DSCF4011.jpg", 2080, 3120, "Leather patch debossed with the carabao logo"),
     title: "Your measurements",
-    text: "Waist, inseam and fit, picked on the product page, plus the letters for your leather tag.",
+    text: "Waist, inseam and fit, picked on the product page when you order.",
   },
   {
     photo: photo("DSCF4009.jpg", 2080, 3120, "Coin pocket with copper rivets and gold stitching"),
@@ -112,7 +112,7 @@ export default function Home() {
               you order.
             </h2>
             <p className="max-w-[44ch] text-lg leading-relaxed text-ink-soft">
-              Each piece is cut and sewn once you&apos;ve chosen your size and the letters for your tag.
+              Each piece is cut and sewn once you&apos;ve chosen your size and fit.
             </p>
           </div>
           <ol className="mt-10 grid gap-10 md:mt-12 md:grid-cols-3 md:gap-6">
