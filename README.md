@@ -7,7 +7,7 @@ A website redesign for [Kawayan Indigo](https://kawayanindigo.com/), focused on 
 - **Framework:** Next.js & React
 - **UI & Styling:** Base UI & Tailwind CSS
 - **Color System & Icons:** Adobe Leonardo & Radix Icons
-- **Commerce:** Headless Shopify (Storefront API), planned. Products currently come from `src/lib/products.ts` and checkout is not connected yet.
+- **Commerce:** Headless Shopify (Storefront API), with Stripe Checkout as an alternative. Checkout is off until it is switched on.
 
 ## Pages
 
@@ -20,6 +20,25 @@ A website redesign for [Kawayan Indigo](https://kawayanindigo.com/), focused on 
 | `/policies/[slug]` | Store policies, written in Markdown in `src/content/policies` |
 
 Old store addresses redirect to their new pages in `next.config.ts`.
+
+## Checkout
+
+`CHECKOUT_PROVIDER` decides where the bag checks out. Changing it needs a new deployment.
+
+| Value | What happens |
+|---|---|
+| empty | Checkout is closed. Prices and stock come from `src/lib/products.ts` |
+| `shopify` | Prices, stock and payment come from Shopify. Needs `SHOPIFY_STORE_DOMAIN` |
+| `stripe` | Payment is on Stripe. Prices and stock stay in `src/lib/products.ts`. Needs `STRIPE_SECRET_KEY` |
+
+With Shopify:
+
+- Each style is matched to a product by its handle, or by `shopifyHandle` when the two differ.
+- Prices and stock refresh about once a minute, and are checked again when someone checks out.
+- Waist, inseam, style and tag name are added to the order as notes. If a product has them as options in Shopify, those are used instead, along with their own stock and prices.
+- Checkout opens on the store's primary domain. Before this site moves to that domain, make a subdomain such as `checkout.` the primary one in Shopify.
+
+After any change to these settings, run `npm run check:live -- <address>`.
 
 ## Getting started
 
@@ -38,6 +57,11 @@ Then open [http://localhost:3000](http://localhost:3000).
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Contact form, contact page and policies |
 | `NEXT_PUBLIC_CONTACT_PHONE` | Contact page and policies |
 | `NEXT_PUBLIC_NEWSLETTER_URL` | Address the email signup form posts to |
+| `CHECKOUT_PROVIDER` | `shopify`, `stripe`, or empty to keep checkout closed |
+| `SHOPIFY_STORE_DOMAIN` | The store's `myshopify.com` address |
+| `SHOPIFY_STOREFRONT_TOKEN` | Optional private token from Shopify's Headless channel |
+| `STRIPE_SECRET_KEY` | Stripe key that can write Checkout Sessions |
+| `STRIPE_SHIPPING_RATE` | Delivery charge, as a Stripe shipping rate ID |
 
 All are optional. When a contact detail is missing, the site leaves it out or points to another way to get in touch. Until the email signup has its address, subscribing tells visitors that signups open soon.
 
@@ -49,3 +73,4 @@ All are optional. When a contact detail is missing, the site leaves it out or po
 | `npm run build` | Create a production build |
 | `npm run start` | Serve the production build |
 | `npm run lint` | Run ESLint |
+| `npm run check:live -- <address>` | Check a running copy: pages, old links and checkout |
