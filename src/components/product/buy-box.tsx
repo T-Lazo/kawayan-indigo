@@ -64,7 +64,7 @@ export function BuyBox({ product }: { product: Product }) {
               maxLength={options.tagMaxLength}
               autoComplete="off"
               placeholder="Your name or initials"
-              className="h-[54px] min-w-0 flex-1 border-[1.5px] border-[#77736b] bg-night-2 px-4 font-label text-lg tracking-wide text-bone uppercase placeholder:text-[#8f8a80] placeholder:normal-case focus:border-bone focus:outline-none data-disabled:cursor-not-allowed data-disabled:border-[#2e2c2b] data-disabled:text-[#77736b]"
+              className="h-[54px] min-w-0 flex-1 border-[1.5px] border-[#77736b] bg-night-2 px-4 font-label text-lg tracking-wide text-bone uppercase placeholder:text-[#8f8a80] placeholder:normal-case focus:border-bone data-disabled:cursor-not-allowed data-disabled:border-[#2e2c2b] data-disabled:text-[#77736b]"
             />
             <div
               aria-hidden

@@ -4,7 +4,7 @@ import { Field } from "@base-ui/react/field";
 import { useState } from "react";
 
 const inputClass =
-  "mt-2 w-full border-[1.5px] border-[#77736b] bg-night-2 px-4 text-base text-bone placeholder:text-[#8f8a80] focus:border-bone focus:outline-none data-invalid:border-[#e8b4a0]";
+  "mt-2 w-full border-[1.5px] border-[#77736b] bg-night-2 px-4 text-base text-bone placeholder:text-[#8f8a80] focus:border-bone data-invalid:border-[#e8b4a0]";
 
 /**
  * The same fields as the current store's contact form. Until a mail service is connected, sending
