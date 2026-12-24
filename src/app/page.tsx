@@ -1,11 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
+import { HeroPhoto } from "@/components/hero-photo";
 import { Lookbook } from "@/components/lookbook";
 import { Marquee } from "@/components/marquee";
 import { careSteps } from "@/lib/care";
 import { formatPrice, photo, photoStyle, products } from "@/lib/products";
-
-const hero = photo("hero-denim.jpg", 3840, 2560, "Stacked pairs of raw selvedge jeans showing gold pocket stitching");
 
 const lookbook = [
   photo("DSCF3152.jpg", 2080, 3698, "Kawayan Indigo jeans on the street"),
@@ -62,16 +61,7 @@ export default function Home() {
       */}
       <div className="-mt-(--header-h) flex min-h-svh flex-col">
         <section className="relative min-h-[600px] flex-1 overflow-hidden">
-          <Image
-            src={hero.src}
-            alt={hero.alt}
-            fill
-            preload
-            fetchPriority="high"
-            quality={90}
-            sizes="100vw"
-            className="object-cover object-[50%_40%]"
-          />
+          <HeroPhoto />
           <div
             aria-hidden
             className="absolute inset-0 bg-[linear-gradient(rgb(10_9_10/.65)_0px,rgb(10_9_10/.55)_72px,rgb(10_9_10/.1)_180px)]"
