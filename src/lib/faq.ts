@@ -33,7 +33,7 @@ export const faqs: Faq[] = [
   {
     question: "How do I wash raw denim?",
     answer:
-      "As rarely as you can, inside out and in cold water, then leave it to air dry. Expect it to shrink 1–3% on its first wash.",
+      "As rarely as you can, inside out and in cold water, then leave it to air dry. On the first wash, expect Binakol to shrink 1–3% and Haligi-01 1–5%.",
     link: { href: "/denim-care", label: "Denim care guide" },
   },
 ];
