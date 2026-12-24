@@ -10,6 +10,7 @@ export function Lookbook({ photos }: { photos: Photo[] }) {
   const track = useRef<HTMLUListElement>(null);
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(false);
+  const [nudge, setNudge] = useState(false);
 
   useEffect(() => {
     const el = track.current;
@@ -26,6 +27,22 @@ export function Lookbook({ photos }: { photos: Photo[] }) {
       el.removeEventListener("scroll", update);
       resize.disconnect();
     };
+  }, []);
+
+  // The first time the row is mostly in view, it slides left and back to show there is more to see.
+  useEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        seen.disconnect();
+        if (el.scrollLeft <= 2) setNudge(true);
+      },
+      { threshold: 0.6 },
+    );
+    seen.observe(el);
+    return () => seen.disconnect();
   }, []);
 
   /** Moves to the next or previous photo's resting position. */
@@ -47,10 +64,7 @@ export function Lookbook({ photos }: { photos: Photo[] }) {
   return (
     <section id="lookbook" aria-labelledby="lookbook-title" className="scroll-mt-(--header-h) pt-16 md:pt-24">
       <div className="mx-auto flex max-w-[1440px] items-end justify-between gap-4 px-5 md:px-12">
-        <h2
-          id="lookbook-title"
-          className="font-display text-5xl leading-[0.95] font-extrabold uppercase md:text-7xl"
-        >
+        <h2 id="lookbook-title" className="font-display text-5xl leading-[0.95] font-extrabold uppercase md:text-7xl">
           Lookbook
         </h2>
         <div className="flex gap-2">
@@ -78,24 +92,30 @@ export function Lookbook({ photos }: { photos: Photo[] }) {
       <ul
         ref={track}
         tabIndex={0}
+        data-nudge={nudge || undefined}
         aria-labelledby="lookbook-title"
         className="lookbook-track mt-8 flex snap-x gap-2 overflow-x-auto overscroll-x-contain focus-visible:-outline-offset-2 motion-safe:scroll-smooth md:mt-10 md:gap-3"
       >
-        {photos.map((img) => (
+        {photos.map((img, i) => (
           // Short enough that the heading and whole photos fit on one screen, hems and shoes included.
           <li
             key={img.src}
-            className="relative h-[min(110vw,max(360px,calc(100svh-320px)),680px)] max-w-[88vw] shrink-0 snap-start overflow-hidden bg-night-2"
+            className="relative h-[min(110vw,max(360px,calc(100svh-320px)),680px)] max-w-[88vw] shrink-0 snap-start"
             style={{ aspectRatio: `${img.width} / ${img.height}` }}
           >
-            <Image
-              src={img.src}
-              alt={img.alt}
-              fill
-              sizes={img.width > img.height ? "(min-width: 768px) 1210px, 200vw" : "(min-width: 768px) 545px, 88vw"}
-              style={photoStyle(img)}
-              className="object-cover"
-            />
+            <div
+              className="lookbook-photo relative h-full overflow-hidden bg-night-2"
+              style={{ animationDelay: `${300 + i * 70}ms` }}
+            >
+              <Image
+                src={img.src}
+                alt={img.alt}
+                fill
+                sizes={img.width > img.height ? "(min-width: 768px) 1210px, 200vw" : "(min-width: 768px) 545px, 88vw"}
+                style={photoStyle(img)}
+                className="object-cover"
+              />
+            </div>
           </li>
         ))}
       </ul>
