@@ -3,8 +3,9 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
-  // The hero and the About photos use 90 to keep fine detail crisp. Every other photo uses 75.
-  images: { qualities: [75, 90] },
+  // The hero and the About photos use 90 to keep fine detail crisp, and the hero uses 60 on phones
+  // to load quickly. Every other photo uses 75.
+  images: { qualities: [60, 75, 90] },
   // Test deployments stay out of search results. The live domain is unaffected.
   async headers() {
     return [
