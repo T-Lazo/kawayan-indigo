@@ -29,6 +29,12 @@
   --header-h: 88px;
 }
 
+@media (max-width: 767px) {
+  :root {
+    --header-h: 72px;
+  }
+}
+
 body {
   background: var(--color-night);
   color: var(--color-bone);
@@ -122,11 +128,25 @@ body {
   }
 }
 
-/* Laid out exactly like the photo below it: `cover`, held 40% from the top. */
 .hero-photo {
   container-type: size;
 }
 
+.hero-scene,
+.hero-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-image {
+  max-width: none;
+  object-fit: cover;
+  object-position: 50% 40%;
+}
+
+/* Laid out exactly like the photo below it: `cover`, held 40% from the top. */
 .hero-stitching {
   position: absolute;
   top: 40%;
@@ -147,9 +167,50 @@ body {
   animation: hero-settle 2.8s 2.9s ease-in-out both;
 }
 
+/*
+ * Phones move in on the clearest pocket, so its mark fills the space between the header and the
+ * headline on any screen height. Measured in the photo's own pixels: the mark is 555 wide, with its
+ * middle at 1720, 1166.
+ */
 @media (max-width: 767px) {
+  .hero {
+    --copy: calc((100vw - 40px) * 0.352 + 145px);
+    min-height: calc(var(--header-h) + 170px + var(--copy));
+  }
+
+  .hero-scene {
+    --room: calc(100cqh - var(--header-h) - var(--copy));
+    --px: calc(min(70cqw, var(--room) * 1.25) / 555);
+    inset: auto;
+    top: calc(var(--header-h) + var(--room) / 2 - 1166 * var(--px));
+    left: calc(50cqw - 1720 * var(--px));
+    width: calc(3840 * var(--px));
+    height: calc(2560 * var(--px));
+  }
+
+  .hero-stitching {
+    inset: 0;
+    width: 100%;
+    transform: none;
+  }
+
   .hero-photo[data-sewing] .hero-stitching {
     --gold-left: 0.45;
+  }
+
+  .hero-gold {
+    opacity: 0.8;
+  }
+}
+
+/* The part of the photo that phones load, set back in its place. */
+@media (max-width: 767px) and (max-aspect-ratio: 3/4) {
+  .hero-image {
+    inset: auto;
+    top: calc(450 / 2560 * 100%);
+    left: calc(1200 / 3840 * 100%);
+    width: calc(1040 / 3840 * 100%);
+    height: calc(1900 / 2560 * 100%);
   }
 }
 

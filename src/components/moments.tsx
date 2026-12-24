@@ -39,6 +39,7 @@ const immaCurves = ["rounded-br-curve", "rounded-tl-curve rounded-br-curve", "ro
 
 const commonThread: Moment = {
   ...photo("moments/common-thread-group.jpg", 2800, 1866, "Five models standing in a row at Common Thread"),
+  position: "60% 50%",
   post: "DdL2DUGDL9z",
   name: "Common Thread",
 };
@@ -85,7 +86,7 @@ function Shot({
 
 function Caption({ title, date, credit }: { title: string; date: string; credit?: string }) {
   return (
-    <figcaption className="px-5 pt-4 md:px-0 md:pt-5">
+    <figcaption className="sticky left-0 w-max pt-4 md:static md:w-auto md:pt-5">
       <h3 className="font-display text-[28px] leading-none font-extrabold uppercase">{title}</h3>
       <p className="mt-2 text-[17px] leading-snug text-muted">
         {date}
@@ -98,7 +99,7 @@ function Caption({ title, date, credit }: { title: string; date: string; credit?
 /** Shows and other good moments, with the photographers credited. */
 export function Moments() {
   return (
-    <section aria-labelledby="moments-title" className="py-16 md:py-24">
+    <section aria-labelledby="moments-title" className="py-12 md:py-24">
       <div className="mx-auto max-w-[1440px] md:px-12">
         <h2
           id="moments-title"
@@ -107,40 +108,42 @@ export function Moments() {
           On show
         </h2>
 
-        <figure className="mt-8 md:mt-10">
-          <div data-seam="looks" className="grid grid-cols-3 gap-1 md:gap-3">
-            {imma.map((look, i) => (
-              // Taller on phones, so each look still shows from head to shoes.
-              <Shot
-                key={look.src}
-                moment={look}
-                sizes="(min-width: 768px) 33vw, 56vw"
-                className={`aspect-[9/20] md:aspect-[3/4] ${immaCurves[i]}`}
-                linkCorner="top-0 right-0 md:top-1 md:right-1"
-              />
-            ))}
-          </div>
-          <Caption title="Irish Museum of Modern Art" date="Autumn 2025" credit="Photos: Steve Gallagher" />
-        </figure>
+        {/* Phones get one row to swipe, with every photo the same height. */}
+        <div className="mt-7 flex snap-x scroll-px-5 gap-2 overflow-x-auto overscroll-x-contain px-5 [scrollbar-width:none] md:mt-10 md:block md:overflow-visible md:px-0">
+          <figure className="shrink-0">
+            <div data-seam="looks" className="flex gap-2 md:grid md:grid-cols-3 md:gap-3">
+              {imma.map((look, i) => (
+                <Shot
+                  key={look.src}
+                  moment={look}
+                  sizes="(min-width: 768px) 33vw, 54vw"
+                  className={`aspect-[3/4] w-[54vw] shrink-0 snap-start md:w-auto ${immaCurves[i]}`}
+                  linkCorner="top-0 right-0 md:top-1 md:right-1"
+                />
+              ))}
+            </div>
+            <Caption title="Irish Museum of Modern Art" date="Autumn 2025" credit="Photos: Steve Gallagher" />
+          </figure>
 
-        {/* Both figures share the same rows, so the photos match in height and the captions line up. */}
-        <div data-seam="pair" className="mt-12 grid gap-y-12 md:mt-14 md:grid-cols-3 md:gap-x-3 md:gap-y-0">
-          <figure className="md:col-span-2 md:row-span-2 md:grid md:grid-rows-subgrid">
-            <Shot
-              moment={commonThread}
-              sizes="(min-width: 768px) 66vw, 100vw"
-              className="rounded-tr-curve rounded-bl-curve aspect-[3/2] md:aspect-auto"
-            />
-            <Caption title="Common Thread" date="September 2026" credit="Photo: @gyorgzz" />
-          </figure>
-          <figure className="md:row-span-2 md:grid md:grid-rows-subgrid">
-            <Shot
-              moment={reading}
-              sizes="(min-width: 768px) 33vw, 100vw"
-              className="rounded-tr-curve rounded-bl-curve aspect-[3/4]"
-            />
-            <Caption title="Read a good book" date="September 2025" />
-          </figure>
+          {/* Both figures share the same rows, so the photos match in height and the captions line up. */}
+          <div data-seam="pair" className="contents md:mt-14 md:grid md:grid-cols-3 md:gap-x-3">
+            <figure className="shrink-0 md:col-span-2 md:row-span-2 md:grid md:grid-rows-subgrid">
+              <Shot
+                moment={commonThread}
+                sizes="(min-width: 768px) 66vw, 108vw"
+                className="rounded-tr-curve rounded-bl-curve h-[72vw] w-[88vw] snap-start md:h-auto md:w-auto"
+              />
+              <Caption title="Common Thread" date="September 2026" credit="Photo: @gyorgzz" />
+            </figure>
+            <figure className="shrink-0 md:row-span-2 md:grid md:grid-rows-subgrid">
+              <Shot
+                moment={reading}
+                sizes="(min-width: 768px) 33vw, 54vw"
+                className="rounded-tr-curve rounded-bl-curve aspect-[3/4] w-[54vw] snap-end md:w-auto"
+              />
+              <Caption title="Read a good book" date="September 2025" />
+            </figure>
+          </div>
         </div>
       </div>
     </section>

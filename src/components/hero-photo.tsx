@@ -5,8 +5,8 @@ import { useEffect, useRef, useState } from "react";
 
 const ALT = "Stacked pairs of raw selvedge jeans showing gold pocket stitching";
 
-/** Phones held upright only show the middle of the photo, so they load a smaller crop of it. */
-const PHONE = "(max-width: 767px) and (max-aspect-ratio: 2/3)";
+/** Phones held upright show one pocket up close, so they load just that part of the photo. */
+const PHONE = "(max-width: 767px) and (max-aspect-ratio: 3/4)";
 
 /**
  * The gold mark on each back pocket, in the photo's own pixels (3840 × 2560). `cover` is a patch of
@@ -89,10 +89,10 @@ export function HeroPhoto() {
     fetchPriority: "high",
   });
   const { props: phone } = getImageProps({
-    src: "/photos/hero-denim-phone.jpg",
+    src: "/photos/hero-pocket-phone.jpg",
     alt: ALT,
-    width: 1920,
-    height: 2560,
+    width: 1040,
+    height: 1900,
     quality: 60,
     // Smaller than it's shown, on purpose: the photo is dark, and this keeps the first load quick.
     sizes: "52vw",
@@ -100,53 +100,50 @@ export function HeroPhoto() {
 
   return (
     <div className="hero-photo absolute inset-0 overflow-hidden" data-sewing={sewing || undefined}>
-      <picture>
-        <source media={PHONE} srcSet={phone.srcSet} sizes={phone.sizes} />
-        {/* eslint-disable-next-line jsx-a11y/alt-text -- alt comes from getImageProps */}
-        <img
-          {...wide}
-          ref={img}
-          onLoad={() => setSewing(true)}
-          className="absolute inset-0 size-full object-cover object-[50%_40%]"
-        />
-      </picture>
-      <svg aria-hidden viewBox="0 0 3840 2560" className="hero-stitching">
-        {marks.map(({ cover, box: [x, y, width, height], threads }, i) => (
-          <g key={cover}>
-            <mask id={`hero-thread-${i}`} maskUnits="userSpaceOnUse" x={x} y={y} width={width} height={height}>
-              <rect x={x} y={y} width={width} height={height} fill="#fff" />
+      <div className="hero-scene">
+        <picture>
+          <source media={PHONE} srcSet={phone.srcSet} sizes={phone.sizes} />
+          {/* eslint-disable-next-line jsx-a11y/alt-text -- alt comes from getImageProps */}
+          <img {...wide} ref={img} onLoad={() => setSewing(true)} className="hero-image" />
+        </picture>
+        <svg aria-hidden viewBox="0 0 3840 2560" className="hero-stitching">
+          {marks.map(({ cover, box: [x, y, width, height], threads }, i) => (
+            <g key={cover}>
+              <mask id={`hero-thread-${i}`} maskUnits="userSpaceOnUse" x={x} y={y} width={width} height={height}>
+                <rect x={x} y={y} width={width} height={height} fill="#fff" />
+                {threads.map(({ path, start, duration }) => (
+                  <path
+                    key={path}
+                    d={path}
+                    pathLength={1}
+                    className="hero-thread"
+                    style={{ animationDelay: `${start}s`, animationDuration: `${duration}s` }}
+                  />
+                ))}
+              </mask>
+              <image href={cover} x={x} y={y} width={width} height={height} mask={`url(#hero-thread-${i})`} />
+              {/* The clearest pocket gets a little extra gold while it is sewn, so the mark reads at a glance. */}
+              {i === 0 && (
+                <path
+                  d={threads[0].path}
+                  pathLength={1}
+                  className="hero-gold"
+                  style={{ animationDelay: `${threads[0].start}s`, animationDuration: `${threads[0].duration}s` }}
+                />
+              )}
               {threads.map(({ path, start, duration }) => (
                 <path
                   key={path}
                   d={path}
                   pathLength={1}
-                  className="hero-thread"
+                  className="hero-needle"
                   style={{ animationDelay: `${start}s`, animationDuration: `${duration}s` }}
                 />
               ))}
-            </mask>
-            <image href={cover} x={x} y={y} width={width} height={height} mask={`url(#hero-thread-${i})`} />
-            {/* The clearest pocket gets a little extra gold while it is sewn, so the mark reads at a glance. */}
-            {i === 0 && (
-              <path
-                d={threads[0].path}
-                pathLength={1}
-                className="hero-gold"
-                style={{ animationDelay: `${threads[0].start}s`, animationDuration: `${threads[0].duration}s` }}
-              />
-            )}
-            {threads.map(({ path, start, duration }) => (
-              <path
-                key={path}
-                d={path}
-                pathLength={1}
-                className="hero-needle"
-                style={{ animationDelay: `${start}s`, animationDuration: `${duration}s` }}
-              />
-            ))}
-          </g>
-        ))}
-      </svg>
+            </g>
+          ))}
+        </svg>
+      </div>
     </div>
   );
 }

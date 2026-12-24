@@ -41,12 +41,12 @@ export function Lookbook({ photos }: { photos: Photo[] }) {
     "grid size-11 place-items-center md:size-[54px] border-[1.5px] border-bone transition-transform duration-100 ease-out hover:bg-bone hover:text-night motion-safe:not-aria-disabled:active:scale-94 aria-disabled:cursor-default aria-disabled:border-rule aria-disabled:bg-transparent aria-disabled:text-muted";
 
   return (
-    <section id="lookbook" aria-labelledby="lookbook-title" className="scroll-mt-(--header-h) pt-16 md:pt-24">
+    <section id="lookbook" aria-labelledby="lookbook-title" className="scroll-mt-(--header-h) pt-12 md:pt-24">
       <div className="mx-auto flex max-w-[1440px] items-end justify-between gap-4 px-5 md:px-12">
         <h2 id="lookbook-title" className="font-display text-5xl leading-[0.95] font-extrabold uppercase md:text-7xl">
           Lookbook
         </h2>
-        <div className="flex gap-2">
+        <div className="hidden gap-2 md:flex">
           <button
             type="button"
             aria-label="Previous photo"
