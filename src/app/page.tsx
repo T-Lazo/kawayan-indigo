@@ -73,7 +73,7 @@ export default function Home() {
               <div className="@container">
                 <h1 className="font-display text-[20cqw] leading-[0.88] font-black uppercase md:text-[10.1cqw] md:whitespace-nowrap">
                   Denim made <br className="md:hidden" />
-                  to measure.
+                  to measure
                 </h1>
               </div>
               <div className="mt-6 grid gap-6 border-t border-bone/30 pt-6 md:mt-7 md:grid-cols-[1fr_auto] md:items-center md:gap-10">
@@ -106,7 +106,7 @@ export default function Home() {
       <section className="bg-bone-2 py-16 text-night md:py-24">
         <div className="mx-auto max-w-[1440px] px-5 md:px-12">
           <h2 className="font-display text-[clamp(60px,8vw,88px)] leading-[0.9] font-black text-balance uppercase">
-            Made after you order.
+            How it&apos;s done
           </h2>
           <ol className="mt-10 grid gap-10 md:mt-12 md:grid-cols-3 md:gap-6">
             {steps.map((step, i) => (
