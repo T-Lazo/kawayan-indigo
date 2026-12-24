@@ -5,6 +5,7 @@ import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
 import { useId, useState } from "react";
 import { useCart } from "@/components/cart/cart-context";
+import { SizeGuide } from "@/components/product/size-guide";
 import { formatPrice, type Product } from "@/lib/products";
 
 /**
@@ -43,7 +44,15 @@ export function BuyBox({ product }: { product: Product }) {
 
   return (
     <form onSubmit={submit} noValidate className="mt-2">
-      <OptionGroup label="Waist" unit="inches" values={options.waist} value={waist} onChange={setWaist} disabled={!available} />
+      <OptionGroup
+        label="Waist"
+        unit="inches"
+        values={options.waist}
+        value={waist}
+        onChange={setWaist}
+        disabled={!available}
+        help={<SizeGuide product={product} />}
+      />
       <OptionGroup
         label="Inseam"
         unit="inches"
@@ -119,6 +128,7 @@ function OptionGroup<T extends string | number>({
   value,
   onChange,
   disabled,
+  help,
 }: {
   label: string;
   unit?: string;
@@ -126,13 +136,18 @@ function OptionGroup<T extends string | number>({
   value: T | null;
   onChange: (value: T) => void;
   disabled: boolean;
+  /** Sits beside the label. */
+  help?: React.ReactNode;
 }) {
   const id = useId();
   return (
     <div className="mt-6">
       <div className="flex items-baseline justify-between gap-4 font-label text-[15px]">
-        <span id={id} className="font-semibold">
-          {label}
+        <span className="flex items-baseline gap-4">
+          <span id={id} className="font-semibold">
+            {label}
+          </span>
+          {help}
         </span>
         {unit && <span className="text-muted">{unit}</span>}
       </div>

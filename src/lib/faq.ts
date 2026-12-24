@@ -14,7 +14,7 @@ export const faqs: Faq[] = [
   {
     question: "How do I choose my size?",
     answer:
-      "Waists come in 30, 32, 34, 36 and 38, and inseams from 28 to 32. Pick both on the product page. If you're unsure, get in touch before you order.",
+      "Waists come in 30, 32, 34, 36 and 38, and inseams from 28 to 32. Pick both on the product page, where the size guide shows how to measure jeans you already own. If you're unsure, get in touch before you order.",
   },
   {
     question: "Do you ship outside Ireland?",

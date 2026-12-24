@@ -33,6 +33,13 @@ export type Product = {
     /** Set only on styles that offer a custom stamped tag. */
     tagMaxLength?: number;
   };
+  /** What the size guide says about this style. */
+  sizing: {
+    fit: string[];
+    shrinkage: string;
+    /** What the people in the photos wear, from the original listing. */
+    models?: string[];
+  };
   /** Shown on the shop page. */
   card: Photo;
   /** Product page gallery: the first photo runs full width, the rest sit in pairs. */
@@ -86,6 +93,10 @@ export const products: Product[] = [
       inseam: [28, 29, 30, 31, 32],
       fit: ["Straight cut", "Wide leg"],
     },
+    sizing: {
+      fit: ["Mid to high rise, in a classic straight cut or a wider leg."],
+      shrinkage: "Expect 1–3% shrinkage on the first wash.",
+    },
     card: {
       ...photo("binakol-flat.jpg", 2496, 3120, "Binakol laid flat, front"),
     },
@@ -121,6 +132,17 @@ export const products: Product[] = [
       inseam: [28, 29, 30, 31, 32],
       fit: ["Wide leg"],
       tagMaxLength: 10,
+    },
+    sizing: {
+      fit: [
+        "Fitted through the seat and waist, opening out to a generous wide leg.",
+        "Go up one size for a looser seat.",
+      ],
+      shrinkage: "Expect 1–5% shrinkage on the first wash.",
+      models: [
+        "Hugo is 5'11 and wears waist 36, inseam 32. He usually wears a 34.",
+        "Arden is 5'10 and wears waist 32, inseam 32, true to size.",
+      ],
     },
     card: {
       ...photo("DSCF2926.jpg", 2080, 3697, "Haligi-01 worn by two models against a dark wall"),
