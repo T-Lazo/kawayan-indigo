@@ -37,8 +37,9 @@ Then open [http://localhost:3000](http://localhost:3000).
 |---|---|
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Contact form, contact page and policies |
 | `NEXT_PUBLIC_CONTACT_PHONE` | Contact page and policies |
+| `NEXT_PUBLIC_NEWSLETTER_URL` | Address the email signup form posts to |
 
-Both are optional. When one is missing, the site leaves that detail out or points to another way to get in touch.
+All are optional. When a contact detail is missing, the site leaves it out or points to another way to get in touch. The email signup stays hidden until its address is set.
 
 ### Scripts
 
