@@ -8,6 +8,16 @@ const nextConfig: NextConfig = {
       new URL("https://cdn.shopify.com/s/files/1/0952/0431/1426/files/**"),
     ],
   },
+  // Test deployments stay out of search results. The live domain is unaffected.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: ".*\\.vercel\\.app" }],
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+    ];
+  },
   // Old Shopify routes keep working after the move.
   async redirects() {
     return [
