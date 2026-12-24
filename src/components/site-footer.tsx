@@ -16,7 +16,7 @@ const columns = [
     title: "Kawayan Indigo",
     links: [
       { href: "/about", label: "About" },
-      { href: "/denim-care", label: "Denim care" },
+      { href: "/denim-care", label: "Denim Care" },
       { href: "/contact", label: "Contact" },
     ],
   },

@@ -6,7 +6,7 @@ import { careSteps, careTips } from "@/lib/care";
 import { photo } from "@/lib/products";
 
 export const metadata: Metadata = {
-  title: "Denim care",
+  title: "Denim Care",
   description: "How to wash, dry and store raw selvedge denim so it lasts and wears in well.",
 };
 
@@ -23,7 +23,7 @@ const panels = [
 export default function DenimCarePage() {
   return (
     <div className="mx-auto max-w-[1440px] px-5 pt-12 pb-24 md:px-12 md:pt-16">
-      <PageHeading eyebrow="Care guide" title="Denim care" />
+      <PageHeading eyebrow="Care guide" title="Denim Care" />
 
       <p className="mt-8 text-[clamp(1.25rem,2.4vw,1.625rem)] leading-snug text-bone">
         <span className="min-[56.25rem]:block">
