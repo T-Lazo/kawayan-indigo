@@ -17,8 +17,8 @@ export default function DenimCarePage() {
       <PageHeading eyebrow="Care guide" title="Denim care" />
 
       <p className="mt-8 max-w-[52ch] text-[clamp(1.25rem,2.4vw,1.625rem)] leading-snug text-bone">
-        Proper care extends the life of your denim and keeps it looking its best. Expect raw denim to shrink 1–3% on
-        its first wash.
+        Proper care extends the life of your denim and keeps it looking its best. Expect Binakol to shrink 1–3%
+        on its first wash, and Haligi-01 1–5%.
       </p>
 
       <div className="mt-12 grid gap-10 md:grid-cols-2 md:gap-16">
