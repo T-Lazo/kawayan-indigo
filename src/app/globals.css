@@ -58,6 +58,16 @@ body {
   mask: url("/carabao.svg") center / contain no-repeat;
 }
 
+/* Woven denim: fine diagonal twill over indigo, with stitching along the top edge. */
+.denim-cloth {
+  position: relative;
+  background:
+    repeating-linear-gradient(90deg, var(--color-thread) 0 9px, transparent 9px 15px) 0 10px / 100% 2px no-repeat,
+    repeating-linear-gradient(118deg, rgb(255 255 255 / 0.07) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(118deg, rgb(5 10 24 / 0.16) 0 1px, transparent 1px 7px),
+    var(--color-denim);
+}
+
 /* Leaves room under the header for the title and the product details, so nothing needs a scroll. */
 @media (min-width: 768px) {
   .shop-card .product-photo {

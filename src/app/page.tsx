@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { Lookbook } from "@/components/lookbook";
 import { Marquee } from "@/components/marquee";
-import { Newsletter } from "@/components/newsletter";
 import { careSteps } from "@/lib/care";
 import { formatPrice, photo, photoStyle, products } from "@/lib/products";
 
@@ -182,8 +181,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      <Newsletter />
     </>
   );
 }
