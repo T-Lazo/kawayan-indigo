@@ -48,6 +48,14 @@ body {
   mask: url("/logo.svg") center / contain no-repeat;
 }
 
+/* The carabaos and jeans from the logo, without the lettering. */
+.carabao-mark {
+  display: inline-block;
+  aspect-ratio: 1792.8 / 590.5;
+  background-color: currentColor;
+  mask: url("/carabao.svg") center / contain no-repeat;
+}
+
 /* Each copy slides left by its own width, so the next one lands exactly where it started. */
 @keyframes marquee {
   to {
