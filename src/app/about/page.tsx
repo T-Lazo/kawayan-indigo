@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { PageHeading } from "@/components/page-heading";
+import { milestones } from "@/lib/milestones";
 import { photo, products } from "@/lib/products";
 
 export const metadata: Metadata = {
@@ -127,17 +128,44 @@ export default function AboutPage() {
               );
             })}
           </div>
+        </div>
+      </section>
 
+      <section aria-labelledby="story-title" className="py-16 md:py-24">
+        <div className="mx-auto max-w-[1440px] px-5 md:px-12">
+          <h2 id="story-title" className="font-display text-[clamp(60px,8vw,88px)] leading-[0.9] font-black text-balance uppercase">
+            The story so far
+          </h2>
+          <ol className="mt-8 divide-y divide-rule border-y border-rule md:mt-12">
+            {milestones.map((m) => (
+              <li
+                key={m.href}
+                className="grid gap-2 py-6 md:grid-cols-[minmax(0,2fr)_minmax(0,4fr)_minmax(0,6fr)] md:items-baseline md:gap-8 md:py-7"
+              >
+                <p className="font-label text-[15px] font-semibold text-thread">{m.date}</p>
+                <h3 className="font-display text-3xl leading-none font-extrabold uppercase">{m.title}</h3>
+                <div className="max-w-[60ch] text-base leading-relaxed text-[#ddd8c8]">
+                  <p>{m.text}</p>
+                  <a
+                    href={m.href}
+                    className="mt-2 inline-block font-label text-[15px] font-semibold text-bone underline decoration-rule underline-offset-4 hover:decoration-bone"
+                  >
+                    See the post<span className="sr-only">: {m.title}</span>
+                  </a>
+                </div>
+              </li>
+            ))}
+          </ol>
           <div className="mt-12 flex flex-wrap gap-3">
             <Link
               href="/shop"
-              className="inline-flex h-[54px] items-center border-[1.5px] border-night bg-night px-7 text-[15px] font-semibold text-bone hover:bg-black focus-visible:outline-night"
+              className="inline-flex h-[54px] items-center border-[1.5px] border-bone bg-bone px-7 text-[15px] font-semibold text-night hover:bg-white"
             >
               Shop the jeans
             </Link>
             <Link
               href="/contact"
-              className="inline-flex h-[54px] items-center border-[1.5px] border-night px-7 text-[15px] font-semibold focus-visible:outline-night"
+              className="inline-flex h-[54px] items-center border-[1.5px] border-bone px-7 text-[15px] font-semibold"
             >
               Get in touch
             </Link>
