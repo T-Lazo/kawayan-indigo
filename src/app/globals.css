@@ -138,8 +138,19 @@ body {
   animation: hero-uncover 0s 9s forwards;
 }
 
+/*
+ * Once the last pocket is sewn (2.55s), the added gold fades to leave the real thread in the photo.
+ * Phones keep a little of it, because the thread alone is too faint to read at that size.
+ */
 .hero-photo[data-sewing] .hero-stitching {
-  animation: none;
+  --gold-left: 0;
+  animation: hero-settle 2.8s 2.9s ease-in-out both;
+}
+
+@media (max-width: 767px) {
+  .hero-photo[data-sewing] .hero-stitching {
+    --gold-left: 0.45;
+  }
 }
 
 .hero-thread,
@@ -203,6 +214,15 @@ body {
   to {
     stroke-dashoffset: -0.965;
     opacity: 0;
+  }
+}
+
+@keyframes hero-settle {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: var(--gold-left);
   }
 }
 
