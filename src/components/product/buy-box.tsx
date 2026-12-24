@@ -95,7 +95,7 @@ export function BuyBox({ product }: { product: Product }) {
       {available ? (
         <button
           type="submit"
-          className="mt-1 h-[58px] w-full border-[1.5px] border-bone bg-bone text-base font-semibold text-night hover:bg-white"
+          className="press mt-1 h-[58px] w-full border-[1.5px] border-bone bg-bone text-base font-semibold text-night hover:bg-white"
         >
           Add to bag · {formatPrice(product.price)}
         </button>
@@ -162,7 +162,7 @@ function OptionGroup<T extends string | number>({
           <Radio.Root
             key={v}
             value={v}
-            className="inline-flex h-11 min-w-12 cursor-pointer items-center justify-center border-[1.5px] border-[#77736b] px-3.5 font-label text-base font-semibold select-none hover:border-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bone data-checked:border-bone data-checked:bg-bone data-checked:text-night data-disabled:cursor-not-allowed data-disabled:border-[#2e2c2b] data-disabled:text-[#77736b] data-disabled:hover:border-[#2e2c2b]"
+            className="press inline-flex h-11 min-w-12 cursor-pointer [--press:0.94] items-center justify-center border-[1.5px] border-[#77736b] px-3.5 font-label text-base font-semibold select-none hover:border-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bone data-checked:border-bone data-checked:bg-bone data-checked:text-night data-disabled:cursor-not-allowed data-disabled:border-[#2e2c2b] data-disabled:text-[#77736b] data-disabled:hover:border-[#2e2c2b]"
           >
             {v}
           </Radio.Root>

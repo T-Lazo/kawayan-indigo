@@ -67,7 +67,7 @@ export function ContactForm({ to }: { to: string }) {
         </p>
         <button
           type="submit"
-          className="mt-1 h-[58px] w-full border-[1.5px] border-bone bg-bone px-8 text-base font-semibold text-night hover:bg-white sm:w-auto"
+          className="press mt-1 h-[58px] w-full border-[1.5px] border-bone bg-bone px-8 text-base font-semibold text-night hover:bg-white sm:w-auto"
         >
           Send us a note
         </button>

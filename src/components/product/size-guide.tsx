@@ -22,7 +22,7 @@ export function SizeGuide({ product }: { product: Product }) {
               <Drawer.Title className="font-display text-3xl font-extrabold uppercase">Size guide</Drawer.Title>
               <Drawer.Close
                 aria-label="Close size guide"
-                className="-mr-2 inline-flex size-11 cursor-pointer items-center justify-center"
+                className="press -mr-2 inline-flex size-11 [--press:0.88] cursor-pointer items-center justify-center"
               >
                 <Cross1Icon width={20} height={20} />
               </Drawer.Close>
@@ -78,7 +78,7 @@ export function SizeGuide({ product }: { product: Product }) {
                 <p className="mt-3">Send your measurements and the size on the label before you order.</p>
                 <Link
                   href="/contact"
-                  className="mt-5 inline-flex h-[54px] items-center border-[1.5px] border-bone px-7 text-[15px] font-semibold text-bone hover:bg-bone hover:text-night"
+                  className="press mt-5 inline-flex h-[54px] items-center border-[1.5px] border-bone px-7 text-[15px] font-semibold text-bone hover:bg-bone hover:text-night"
                 >
                   Message before ordering
                 </Link>

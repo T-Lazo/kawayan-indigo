@@ -17,7 +17,10 @@ export function CartDrawer() {
           <Drawer.Popup className="flex h-full w-[min(26rem,92vw)] flex-col border-l border-rule bg-night outline-none [transform:translateX(var(--drawer-swipe-movement-x))] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] data-ending-style:[transform:translateX(100%)] data-starting-style:[transform:translateX(100%)]">
             <div className="flex h-(--header-h) shrink-0 items-center justify-between border-b border-rule px-6">
               <Drawer.Title className="font-display text-3xl font-extrabold uppercase">Your bag</Drawer.Title>
-              <Drawer.Close aria-label="Close bag" className="-mr-2 inline-flex size-11 items-center justify-center">
+              <Drawer.Close
+                aria-label="Close bag"
+                className="press -mr-2 inline-flex size-11 [--press:0.88] items-center justify-center"
+              >
                 <Cross1Icon width={20} height={20} />
               </Drawer.Close>
             </div>
@@ -28,7 +31,7 @@ export function CartDrawer() {
                 <Link
                   href="/shop"
                   onClick={() => setOpen(false)}
-                  className="inline-flex h-[54px] items-center border-[1.5px] border-bone px-7 text-[15px] font-semibold"
+                  className="press inline-flex h-[54px] items-center border-[1.5px] border-bone px-7 text-[15px] font-semibold"
                 >
                   Shop the jeans
                 </Link>
@@ -63,7 +66,7 @@ export function CartDrawer() {
                             type="button"
                             aria-label={`One fewer ${line.name}`}
                             onClick={() => setQuantity(line.id, line.quantity - 1)}
-                            className="inline-flex size-10 items-center justify-center"
+                            className="press inline-flex size-10 [--press:0.86] items-center justify-center"
                           >
                             <MinusIcon />
                           </button>
@@ -74,7 +77,7 @@ export function CartDrawer() {
                             type="button"
                             aria-label={`One more ${line.name}`}
                             onClick={() => setQuantity(line.id, line.quantity + 1)}
-                            className="inline-flex size-10 items-center justify-center"
+                            className="press inline-flex size-10 [--press:0.86] items-center justify-center"
                           >
                             <PlusIcon />
                           </button>

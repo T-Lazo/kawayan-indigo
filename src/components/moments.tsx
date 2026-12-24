@@ -74,7 +74,7 @@ function Shot({
       <a
         href={`https://www.instagram.com/p/${moment.post}/`}
         aria-label={`See ${moment.name} on Instagram`}
-        className={`group absolute grid size-11 place-items-center rounded-xl focus-visible:-outline-offset-4 ${linkCorner}`}
+        className={`press group absolute grid size-11 [--press:0.88] place-items-center rounded-xl focus-visible:-outline-offset-4 ${linkCorner}`}
       >
         <span className="grid size-7 place-items-center rounded-lg bg-night/70 text-bone group-hover:bg-bone group-hover:text-night">
           <InstagramLogoIcon width={16} height={16} />
