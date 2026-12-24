@@ -49,6 +49,8 @@ export default function Home() {
     "2–4 weeks to make",
     "1–3 working days to deliver in Ireland",
     "Shown at Common Thread, Dublin Independent Fashion Week 2026",
+    "Three looks at IMMA, autumn 2025",
+    "Sold-out show, Dublin Independent Fashion Week 2025",
     ...products.map((p) => `${p.name} ${p.weight} · ${p.available ? formatPrice(p.price) : "sold out"}`),
   ];
 
@@ -86,7 +88,7 @@ export default function Home() {
               </div>
               <div className="mt-6 grid gap-6 border-t border-bone/30 pt-6 md:mt-7 md:grid-cols-[1fr_auto] md:items-center md:gap-10">
                 <p className="text-[17px] leading-relaxed md:text-lg">
-                  <span className="md:block">Raw selvedge denim, made to order in your size. </span>
+                  <span className="md:block">Raw selvedge denim, sewn to your size. </span>
                   <span className="md:block">Every pair is named after something from the Philippines.</span>
                 </p>
                 <div className="grid grid-cols-2 gap-3 md:flex">
