@@ -206,6 +206,22 @@ body {
   }
 }
 
+/* The hero on its own page: the header, footer and skip link go, and only the headline sits below the mark. */
+body:has(.hero-only) > :not(main) {
+  display: none;
+}
+
+.hero-only {
+  --header-h: 24px;
+}
+
+@media (max-width: 767px) {
+  .hero-only {
+    --copy: calc((100vw - 40px) * 0.352 + 40px);
+    min-height: 0;
+  }
+}
+
 .hero-thread,
 .hero-gold,
 .hero-needle {
