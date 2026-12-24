@@ -64,7 +64,7 @@ export function SiteHeader() {
           <Drawer.Portal>
             <Drawer.Backdrop className="fixed inset-0 z-50 bg-black opacity-[calc(0.6*(1-var(--drawer-swipe-progress)))] transition-opacity duration-300 data-ending-style:opacity-0 data-starting-style:opacity-0" />
             <Drawer.Viewport className="fixed inset-0 z-50 flex items-stretch justify-start">
-              <Drawer.Popup className="flex h-full w-[min(22rem,88vw)] flex-col border-r border-rule bg-night px-6 pt-5 pb-8 outline-none [transform:translateX(var(--drawer-swipe-movement-x))] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] data-ending-style:[transform:translateX(-100%)] data-starting-style:[transform:translateX(-100%)]">
+              <Drawer.Popup className="side-panel flex h-full w-[min(22rem,88vw)] flex-col border-r border-rule bg-night px-6 pt-5 pb-8 outline-none [transform:translateX(var(--drawer-swipe-movement-x))] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] data-ending-style:[transform:translateX(-100%)] data-starting-style:[transform:translateX(-100%)]">
                 <div className="flex items-center justify-between">
                   <Drawer.Title className="font-label text-sm text-muted">Menu</Drawer.Title>
                   <Drawer.Close

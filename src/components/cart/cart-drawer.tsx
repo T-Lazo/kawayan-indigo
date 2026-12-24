@@ -26,7 +26,7 @@ export function CartDrawer() {
       <Drawer.Portal>
         <Drawer.Backdrop className="fixed inset-0 z-50 bg-black opacity-[calc(0.6*(1-var(--drawer-swipe-progress)))] transition-opacity duration-300 data-ending-style:opacity-0 data-starting-style:opacity-0" />
         <Drawer.Viewport className="fixed inset-0 z-50 flex items-stretch justify-end">
-          <Drawer.Popup className="flex h-full w-[min(26rem,92vw)] flex-col border-l border-rule bg-night outline-none [transform:translateX(var(--drawer-swipe-movement-x))] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] data-ending-style:[transform:translateX(100%)] data-starting-style:[transform:translateX(100%)]">
+          <Drawer.Popup className="side-panel flex h-full w-[min(26rem,92vw)] flex-col border-l border-rule bg-night outline-none [transform:translateX(var(--drawer-swipe-movement-x))] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] data-ending-style:[transform:translateX(100%)] data-starting-style:[transform:translateX(100%)]">
             <div className="flex h-(--header-h) shrink-0 items-center justify-between border-b border-rule px-6">
               <Drawer.Title className="font-display text-3xl font-extrabold uppercase">Your bag</Drawer.Title>
               <Drawer.Close
