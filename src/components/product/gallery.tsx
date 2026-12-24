@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef, useState, ViewTransition } from "react";
 import { flushSync } from "react-dom";
 import { PhotoViewer } from "@/components/product/photo-viewer";
 import { photoStyle, type Photo } from "@/lib/products";
@@ -10,8 +10,9 @@ import { photoStyle, type Photo } from "@/lib/products";
  * Swipeable row on phones; on wider screens the first photo runs full width and the rest sit in pairs.
  * A lone photo at the end also runs full width, so the grid never ends on an empty slot.
  * Clicking any photo opens it uncropped at its original proportions.
+ * The first photo grows out of the shop card with the same transition `name`.
  */
-export function Gallery({ images }: { images: Photo[] }) {
+export function Gallery({ images, name }: { images: Photo[]; name: string }) {
   const [opened, setOpened] = useState<number | null>(null);
   const row = useRef<HTMLDivElement>(null);
   const loneLast = (images.length - 1) % 2 === 1;
@@ -50,16 +51,20 @@ export function Gallery({ images }: { images: Photo[] }) {
                 wide ? "md:col-span-2" : ""
               }`}
             >
-              <Image
-                src={img.src}
-                alt={img.alt}
-                fill
-                preload={i === 0}
-                fetchPriority={i === 0 ? "high" : undefined}
-                sizes={wide ? "(min-width: 768px) 55vw, 86vw" : "(min-width: 768px) 28vw, 86vw"}
-                style={photoStyle(img)}
-                className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
-              />
+              <ViewTransition name={i === 0 ? name : undefined} share="photo-grow" default="none">
+                <div className="absolute inset-0 overflow-hidden">
+                  <Image
+                    src={img.src}
+                    alt={img.alt}
+                    fill
+                    preload={i === 0}
+                    fetchPriority={i === 0 ? "high" : undefined}
+                    sizes={wide ? "(min-width: 768px) 55vw, 86vw" : "(min-width: 768px) 28vw, 86vw"}
+                    style={photoStyle(img)}
+                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                  />
+                </div>
+              </ViewTransition>
             </button>
           );
         })}

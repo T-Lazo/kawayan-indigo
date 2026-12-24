@@ -75,7 +75,7 @@ async function ProductView({ params }: { params: PageProps<"/products/[handle]">
       />
 
       <div className="mx-auto max-w-[1440px] md:grid md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:gap-10 md:px-12 md:pt-10 lg:gap-16">
-        <Gallery images={product.images} />
+        <Gallery images={product.images} name={`photo-${product.handle}`} />
 
         <div className="px-5 pt-8 pb-16 md:px-0 md:pt-0">
           <div className="md:sticky md:top-[calc(var(--header-h)+32px)]">
