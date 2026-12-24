@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { careSteps } from "@/lib/care";
 import { formatPrice, getProduct, photo, photoStyle } from "@/lib/products";
 
 const hero = photo("DSCF2158.jpg", 3120, 2080, "Stacked pairs of raw selvedge jeans showing gold pocket stitching");
@@ -28,6 +29,8 @@ const steps = [
     text: "Your pair takes 2–4 weeks to make, then 1–3 working days to reach you in Ireland.",
   },
 ];
+
+const carePhoto = photo("DSCF4012.jpg", 2080, 3120, "Open button fly showing the woven binakol pocket bags");
 
 export default function Home() {
   const binakol = getProduct("binakol");
@@ -161,6 +164,39 @@ export default function Home() {
               />
             </div>
           ))}
+        </div>
+      </section>
+
+      <section className="mt-16 bg-bone-2 text-night md:mt-24">
+        <div className="mx-auto grid max-w-[1440px] md:grid-cols-2">
+          <div className="relative aspect-[4/5] overflow-hidden md:aspect-auto md:min-h-[680px]">
+            <Image
+              src={carePhoto.src}
+              alt={carePhoto.alt}
+              fill
+              sizes="(min-width: 768px) 50vw, 100vw"
+              className="object-cover"
+            />
+          </div>
+          <div className="flex flex-col justify-center px-5 py-16 md:px-12 md:py-24">
+            <h2 className="font-display text-[clamp(60px,8vw,88px)] leading-[0.9] font-black uppercase">Denim care</h2>
+            <ol className="mt-8 divide-y divide-night/20 border-y border-night/20 md:mt-10">
+              {careSteps.map((step, i) => (
+                <li key={step.title} className="flex items-baseline gap-5 py-5">
+                  <span aria-hidden className="w-6 font-display text-3xl leading-none font-black">
+                    {i + 1}
+                  </span>
+                  <h3 className="font-display text-3xl leading-none font-extrabold uppercase">{step.title}</h3>
+                </li>
+              ))}
+            </ol>
+            <Link
+              href="/denim-care"
+              className="mt-8 inline-flex h-[54px] items-center self-start bg-night px-7 text-[15px] font-semibold text-bone hover:bg-black focus-visible:outline-night md:mt-10"
+            >
+              Read the care guide
+            </Link>
+          </div>
         </div>
       </section>
     </>
