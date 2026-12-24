@@ -49,6 +49,8 @@ export default function Home() {
     "2–4 weeks to make",
     "1–3 working days to deliver in Ireland",
     "Shown at Common Thread, Dublin Independent Fashion Week 2026",
+    "Three looks at IMMA, autumn 2025",
+    "Sold-out show, Dublin Independent Fashion Week 2025",
     ...products.map((p) => `${p.name} ${p.weight} · ${p.available ? formatPrice(p.price) : "sold out"}`),
   ];
 

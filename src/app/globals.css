@@ -97,7 +97,7 @@ body {
 
 @media (prefers-reduced-motion: no-preference) {
   .marquee-copy {
-    animation: marquee 28s linear infinite;
+    animation: marquee 38s linear infinite;
   }
 
   .marquee:hover .marquee-copy,
