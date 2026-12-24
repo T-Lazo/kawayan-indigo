@@ -24,6 +24,8 @@ export type Product = {
   available: boolean;
   meaning: { language: string; gloss: string; definition: string };
   description: string[];
+  /** The maker's own words about this style, and the post they come from. */
+  quote?: { text: string; href: string };
   options: {
     waist: number[];
     inseam: number[];
@@ -75,6 +77,10 @@ export const products: Product[] = [
       "Mid to high rise, in a classic straight cut or a wider leg on request.",
       "Custom leather tag with the logo. Raw denim: expect 1–3% shrinkage on the first wash.",
     ],
+    quote: {
+      text: "Perhaps my cleanest and proudest productions to date.",
+      href: "https://www.instagram.com/kawayan.indigo/p/DgGf6d7iD1P/",
+    },
     options: {
       waist: [30, 32, 34, 36, 38],
       inseam: [28, 29, 30, 31, 32],
