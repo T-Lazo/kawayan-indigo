@@ -3,12 +3,20 @@ import Link from "next/link";
 import { formatPrice, photoStyle, type Product } from "@/lib/products";
 
 /** Shop card: the photo stays clean; name, meaning and price sit underneath it. */
-export function ProductCard({ product, sizes }: { product: Product; sizes: string }) {
+export function ProductCard({
+  product,
+  sizes,
+  className = "",
+}: {
+  product: Product;
+  sizes: string;
+  className?: string;
+}) {
   const { card } = product;
 
   return (
-    <Link href={`/products/${product.handle}`} className="group block">
-      <div className="relative aspect-[4/5] overflow-hidden bg-night-2">
+    <Link href={`/products/${product.handle}`} className={`group block ${className}`}>
+      <div className="product-photo relative aspect-[4/5] overflow-hidden bg-night-2">
         <Image
           src={card.src}
           alt={card.alt}
@@ -25,13 +33,13 @@ export function ProductCard({ product, sizes }: { product: Product; sizes: strin
           {product.available ? "Made to order" : "Sold out"}
         </span>
       </div>
-      <div className="flex items-start justify-between gap-6 pt-5">
+      <div className="flex items-start justify-between gap-6 pt-4">
         <div>
-          <h2 className="font-display text-5xl leading-[0.95] font-extrabold uppercase md:text-6xl">{product.name}</h2>
-          <p className="mt-2.5 font-label text-sm font-semibold text-thread">{product.meaning.language}</p>
-          <p className="mt-1 text-lg leading-snug">{product.meaning.gloss}</p>
+          <h2 className="font-display text-5xl leading-[0.95] font-extrabold uppercase">{product.name}</h2>
+          <p className="mt-1.5 font-label text-sm font-semibold text-thread">{product.meaning.language}</p>
+          <p className="mt-0.5 text-base leading-snug">{product.meaning.gloss}</p>
         </div>
-        <p className="font-display text-3xl leading-none font-extrabold md:text-4xl">{formatPrice(product.price)}</p>
+        <p className="font-display text-4xl leading-[1.2] font-extrabold">{formatPrice(product.price)}</p>
       </div>
     </Link>
   );

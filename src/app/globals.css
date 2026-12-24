@@ -56,6 +56,26 @@ body {
   mask: url("/carabao.svg") center / contain no-repeat;
 }
 
+/* Leaves room under the header for the title and the product details, so nothing needs a scroll. */
+@media (min-width: 768px) {
+  .shop-card .product-photo {
+    aspect-ratio: auto;
+    height: clamp(300px, calc(100svh - var(--header-h) - 262px), 64vw);
+  }
+}
+
+@media (min-width: 1100px) {
+  .shop-card {
+    --photo-h: clamp(300px, calc(100svh - var(--header-h) - 184px), 700px);
+    flex: 0 1 calc(var(--photo-h) * 0.8);
+    min-width: 0;
+  }
+
+  .shop-card .product-photo {
+    height: var(--photo-h);
+  }
+}
+
 /* Each copy slides left by its own width, so the next one lands exactly where it started. */
 @keyframes marquee {
   to {
