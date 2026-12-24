@@ -3,6 +3,7 @@ import Link from "next/link";
 import { HeroPhoto } from "@/components/hero-photo";
 import { Lookbook } from "@/components/lookbook";
 import { Marquee } from "@/components/marquee";
+import { ProductRow } from "@/components/product/product-row";
 import { careSteps } from "@/lib/care";
 import { formatPrice, photo, photoStyle, products } from "@/lib/products";
 
@@ -133,7 +134,9 @@ export default function Home() {
 
       <Lookbook photos={lookbook} />
 
-      <section className="mt-16 bg-bone-2 text-night md:mt-24">
+      <ProductRow />
+
+      <section className="bg-bone-2 text-night">
         <div className="mx-auto grid max-w-[1440px] md:grid-cols-2">
           <div className="grid gap-2 md:min-h-[720px] md:grid-rows-2 md:gap-3">
             {carePhotos.map((img) => (
