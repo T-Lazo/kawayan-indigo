@@ -44,3 +44,21 @@ body {
   background-color: currentColor;
   mask: url("/logo.svg") center / contain no-repeat;
 }
+
+/* Each copy slides left by its own width, so the next one lands exactly where it started. */
+@keyframes marquee {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .marquee-copy {
+    animation: marquee 28s linear infinite;
+  }
+
+  .marquee:hover .marquee-copy,
+  .marquee[data-paused] .marquee-copy {
+    animation-play-state: paused;
+  }
+}

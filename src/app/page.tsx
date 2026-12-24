@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Marquee } from "@/components/marquee";
 import { careSteps } from "@/lib/care";
-import { formatPrice, getProduct, photo, photoStyle } from "@/lib/products";
+import { formatPrice, photo, photoStyle, products } from "@/lib/products";
 
 const hero = photo("DSCF2158.jpg", 3120, 2080, "Stacked pairs of raw selvedge jeans showing gold pocket stitching");
 
@@ -33,13 +34,17 @@ const steps = [
 const carePhoto = photo("DSCF4012.jpg", 2080, 3120, "Open button fly showing the woven binakol pocket bags");
 
 export default function Home() {
-  const binakol = getProduct("binakol");
-  const haligi = getProduct("haligi-01");
+  const bannerItems = [
+    "All jeans are made to order",
+    "2–4 weeks to make",
+    "1–3 working days to deliver in Ireland",
+    ...products.map((p) => `${p.name} ${p.weight} · ${p.available ? formatPrice(p.price) : "sold out"}`),
+  ];
 
   return (
     <>
       {/*
-        The hero and the strip below it fill the first screen together. Pulled up under the sticky
+        The hero and the banner below it fill the first screen together. Pulled up under the sticky
         header, which is transparent at the top of this page.
       */}
       <div className="-mt-(--header-h) flex min-h-svh flex-col">
@@ -94,21 +99,7 @@ export default function Home() {
           </div>
         </section>
 
-        <div className="flex gap-12 overflow-hidden border-y border-rule px-5 py-[18px] font-label text-[15px] font-semibold whitespace-nowrap text-muted md:px-9">
-          {binakol && (
-            <span>
-              <b className="font-semibold text-bone">{binakol.name}</b> {binakol.weight} · {formatPrice(binakol.price)}
-            </span>
-          )}
-          {haligi && (
-            <span>
-              <b className="font-semibold text-bone">{haligi.name}</b> {haligi.available ? formatPrice(haligi.price) : "sold out"}
-            </span>
-          )}
-          <span>Made to order</span>
-          <span>Based in Ireland</span>
-          <span>Custom leather tag</span>
-        </div>
+        <Marquee items={bannerItems} />
       </div>
 
       <section className="bg-bone-2 py-16 text-night md:py-24">
