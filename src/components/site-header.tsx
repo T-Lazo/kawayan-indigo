@@ -14,6 +14,11 @@ const primaryLinks = [
   { href: "/about", label: "About" },
 ];
 
+const helpLinks = [
+  { href: "/denim-care", label: "Denim care" },
+  { href: "/contact", label: "Contact" },
+];
+
 /**
  * Sticky header. On the homepage it sits over the hero's top fade until the page scrolls,
  * then turns solid so links never sit on bare photography.
@@ -67,7 +72,7 @@ export function SiteHeader() {
                   </Drawer.Close>
                 </div>
                 <nav aria-label="Mobile" className="mt-8 flex flex-col">
-                  {[...primaryLinks, { href: "/contact", label: "Contact" }].map((link) => (
+                  {[...primaryLinks, ...helpLinks].map((link) => (
                     <Link
                       key={link.href}
                       href={link.href}
@@ -87,10 +92,14 @@ export function SiteHeader() {
           <span className="logo-mark h-11 md:h-[54px]" aria-hidden />
         </Link>
 
-        <div className="flex items-center justify-end gap-5 text-[15px] font-semibold">
-          <Link href="/contact" className="hidden hover:text-white md:inline">
-            Contact
-          </Link>
+        <div className="flex items-center justify-end gap-5 text-[15px] font-semibold md:gap-7">
+          <nav aria-label="Help" className="hidden gap-7 md:flex">
+            {helpLinks.map((link) => (
+              <Link key={link.href} href={link.href} className="whitespace-nowrap hover:text-white">
+                {link.label}
+              </Link>
+            ))}
+          </nav>
           <button
             type="button"
             aria-label={count ? `Open bag, ${count} ${count === 1 ? "item" : "items"}` : "Open bag"}
