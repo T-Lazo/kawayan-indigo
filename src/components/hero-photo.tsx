@@ -1,7 +1,7 @@
 "use client";
 
 import { getImageProps } from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 const ALT = "Stacked pairs of raw selvedge jeans showing gold pocket stitching";
 
@@ -12,7 +12,7 @@ const PHONE = "(max-width: 767px) and (max-aspect-ratio: 3/4)";
  * The gold mark on each back pocket, in the photo's own pixels (3840 × 2560). `cover` is a patch of
  * plain denim placed at `box`, and the thread is uncovered along `path`. Times are in seconds.
  */
-const marks = [
+export const marks = [
   {
     cover: "/photos/hero-stitch-1.webp",
     box: [1414, 956, 613, 421],
@@ -65,10 +65,15 @@ const marks = [
  * This is the real stitching in the photo: plain denim covers it, then clears along the thread.
  * Afterwards everything added fades away, which leaves just the photo.
  * Visitors who prefer reduced motion see the photo as it is.
+ * `delay` and `pace` hold back and stretch the sewing. `children` are laid over the photo, moving with it.
  */
-export function HeroPhoto() {
+export function HeroPhoto({ delay = 0, pace = 1, children }: { delay?: number; pace?: number; children?: ReactNode }) {
   const img = useRef<HTMLImageElement>(null);
   const [sewing, setSewing] = useState(false);
+  const timing = ({ start, duration }: { start: number; duration: number }) => ({
+    animationDelay: `${delay + start * pace}s`,
+    animationDuration: `${duration * pace}s`,
+  });
 
   // The photo can finish loading before this code runs, in which case onLoad never fires.
   useEffect(() => {
@@ -111,38 +116,34 @@ export function HeroPhoto() {
             <g key={cover}>
               <mask id={`hero-thread-${i}`} maskUnits="userSpaceOnUse" x={x} y={y} width={width} height={height}>
                 <rect x={x} y={y} width={width} height={height} fill="#fff" />
-                {threads.map(({ path, start, duration }) => (
+                {threads.map((thread) => (
                   <path
-                    key={path}
-                    d={path}
+                    key={thread.path}
+                    d={thread.path}
                     pathLength={1}
                     className="hero-thread"
-                    style={{ animationDelay: `${start}s`, animationDuration: `${duration}s` }}
+                    style={timing(thread)}
                   />
                 ))}
               </mask>
               <image href={cover} x={x} y={y} width={width} height={height} mask={`url(#hero-thread-${i})`} />
               {/* The clearest pocket gets a little extra gold while it is sewn, so the mark reads at a glance. */}
               {i === 0 && (
-                <path
-                  d={threads[0].path}
-                  pathLength={1}
-                  className="hero-gold"
-                  style={{ animationDelay: `${threads[0].start}s`, animationDuration: `${threads[0].duration}s` }}
-                />
+                <path d={threads[0].path} pathLength={1} className="hero-gold" style={timing(threads[0])} />
               )}
-              {threads.map(({ path, start, duration }) => (
+              {threads.map((thread) => (
                 <path
-                  key={path}
-                  d={path}
+                  key={thread.path}
+                  d={thread.path}
                   pathLength={1}
                   className="hero-needle"
-                  style={{ animationDelay: `${start}s`, animationDuration: `${duration}s` }}
+                  style={timing(thread)}
                 />
               ))}
             </g>
           ))}
         </svg>
+        {children}
       </div>
     </div>
   );
