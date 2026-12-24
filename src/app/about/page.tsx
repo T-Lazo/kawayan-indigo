@@ -2,84 +2,148 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { PageHeading } from "@/components/page-heading";
-import { products } from "@/lib/products";
+import { photo, products } from "@/lib/products";
 
 export const metadata: Metadata = {
   title: "About",
   description: "Kawayan Indigo is made by a self-taught Filipino designer in Dublin. Every pair is made to order.",
 };
 
+const workroom = photo(
+  "workroom.jpg",
+  1800,
+  1200,
+  "Attic workroom with sewing machines, thread on a pegboard and a roll of denim across the table",
+);
+
+const workshop = [
+  photo("juki.jpg", 1200, 2135, "Juki sewing machine with navy and white thread"),
+  photo("sewing.jpg", 1200, 1674, "Someone sewing a panel of denim, wearing cuffed selvedge jeans"),
+  photo("selvedge-roll.jpg", 1600, 1067, "Roll of raw indigo denim showing the selvedge edge"),
+];
+
 export default function AboutPage() {
   return (
-    <div className="mx-auto max-w-[1440px] px-5 pt-12 pb-24 md:px-12 md:pt-16">
-      <PageHeading title="About" />
+    <>
+      <div className="mx-auto max-w-[1440px] px-5 pt-12 pb-20 md:px-12 md:pt-16 md:pb-28">
+        <PageHeading title="About" />
 
-      <div className="mt-10 grid gap-10 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-16">
-        <div className="relative aspect-[4/5] overflow-hidden bg-night-2 md:sticky md:top-[calc(var(--header-h)+32px)] md:self-start">
-          <Image
-            src="/about.jpg"
-            alt="Franz, founder and designer of Kawayan Indigo"
-            fill
-            preload
-            sizes="(min-width: 768px) 42vw, 100vw"
-            className="object-cover"
-          />
+        <div className="mt-10 grid gap-10 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-16">
+          <div className="relative aspect-[4/5] overflow-hidden bg-night-2 md:sticky md:top-[calc(var(--header-h)+32px)] md:self-start">
+            <Image
+              src="/about.jpg"
+              alt="Franz, founder and designer of Kawayan Indigo"
+              fill
+              preload
+              sizes="(min-width: 768px) 42vw, 100vw"
+              className="object-cover"
+            />
+          </div>
+
+          <div className="max-w-[60ch]">
+            <p className="text-[clamp(1.5rem,3vw,2.125rem)] leading-snug text-bone">
+              Franz is a Filipino designer based in Dublin. Self-taught, his work focuses on timeless silhouettes with
+              his own personal flair.
+            </p>
+
+            <section className="mt-14">
+              <h2 className="font-display text-4xl leading-none font-extrabold uppercase">The goal</h2>
+              <p className="mt-4 text-lg leading-relaxed text-[#ddd8c8]">
+                Build long-term brand loyalty through transparency, hands-on production, and a direct connection between
+                the maker and the wearer. Every pair is customised with the customer&apos;s own name stamped on its
+                leather tag.
+              </p>
+            </section>
+
+            <section className="mt-14">
+              <h2 className="font-display text-4xl leading-none font-extrabold uppercase">The names</h2>
+              <p className="mt-4 text-lg leading-relaxed text-[#ddd8c8]">
+                Each style is named after something from the Philippines.
+              </p>
+              <dl className="mt-6 divide-y divide-rule border-y border-rule">
+                {products.map((p) => (
+                  <div key={p.handle} className="py-5">
+                    <dt>
+                      <Link
+                        href={`/products/${p.handle}`}
+                        className="font-display text-3xl leading-none font-extrabold uppercase hover:text-white"
+                      >
+                        {p.name}
+                      </Link>
+                      <span className="ml-3 font-label text-sm font-semibold text-thread">{p.meaning.language}</span>
+                    </dt>
+                    <dd className="mt-2 text-base leading-relaxed text-[#ddd8c8]">{p.meaning.definition}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          </div>
         </div>
+      </div>
 
-        <div className="max-w-[60ch]">
-          <p className="text-[clamp(1.5rem,3vw,2.125rem)] leading-snug text-bone">
-            Franz is a Filipino designer based in Dublin. Self-taught, his work focuses on timeless silhouettes with his
-            own personal flair.
-          </p>
-
-          <section className="mt-14">
-            <h2 className="font-display text-4xl leading-none font-extrabold uppercase">The goal</h2>
-            <p className="mt-4 text-lg leading-relaxed text-[#ddd8c8]">
-              Build long-term brand loyalty through transparency, hands-on production, and a direct connection between
-              the maker and the wearer. Every pair is customised with the customer&apos;s own name stamped on its leather
-              tag.
+      <section aria-labelledby="workshop-title" className="bg-bone-2 py-16 text-night md:py-24">
+        <div className="mx-auto max-w-[1440px] px-5 md:px-12">
+          <div className="grid items-end gap-6 md:grid-cols-2 md:gap-12">
+            <h2
+              id="workshop-title"
+              className="font-display text-[clamp(60px,8vw,88px)] leading-[0.9] font-black uppercase"
+            >
+              The workshop
+            </h2>
+            <p className="max-w-[44ch] text-lg leading-relaxed text-ink-soft">
+              Kawayan Indigo is a one-person operation. Each pair is made carefully from start to finish.
             </p>
-          </section>
+          </div>
 
-          <section className="mt-14">
-            <h2 className="font-display text-4xl leading-none font-extrabold uppercase">The names</h2>
-            <p className="mt-4 text-lg leading-relaxed text-[#ddd8c8]">
-              Each style is named after something from the Philippines.
-            </p>
-            <dl className="mt-6 divide-y divide-rule border-y border-rule">
-              {products.map((p) => (
-                <div key={p.handle} className="py-5">
-                  <dt>
-                    <Link
-                      href={`/products/${p.handle}`}
-                      className="font-display text-3xl leading-none font-extrabold uppercase hover:text-white"
-                    >
-                      {p.name}
-                    </Link>
-                    <span className="ml-3 font-label text-sm font-semibold text-thread">{p.meaning.language}</span>
-                  </dt>
-                  <dd className="mt-2 text-base leading-relaxed text-[#ddd8c8]">{p.meaning.definition}</dd>
+          <div className="relative mt-8 aspect-[3/2] overflow-hidden bg-night/10 md:mt-12 md:aspect-video">
+            <Image
+              src={workroom.src}
+              alt={workroom.alt}
+              fill
+              sizes="(min-width: 1440px) 1344px, 100vw"
+              className="object-cover object-[50%_85%]"
+            />
+          </div>
+
+          {/* Each photo grows by its own shape, so a row shares one height and nothing is cropped. */}
+          <div className="mt-2 flex flex-wrap gap-2 md:mt-3 md:flex-nowrap md:gap-3">
+            {workshop.map((img) => {
+              const ratio = img.width / img.height;
+              const wide = ratio > 1;
+              return (
+                <div
+                  key={img.src}
+                  className={`relative overflow-hidden bg-night/10 ${wide ? "basis-full md:basis-0" : "basis-0"}`}
+                  style={{ flexGrow: ratio, aspectRatio: `${img.width} / ${img.height}` }}
+                >
+                  <Image
+                    src={img.src}
+                    alt={img.alt}
+                    fill
+                    sizes={wide ? "(min-width: 768px) 54vw, 100vw" : "(min-width: 768px) 26vw, 56vw"}
+                    className="object-cover"
+                  />
                 </div>
-              ))}
-            </dl>
-          </section>
+              );
+            })}
+          </div>
 
           <div className="mt-12 flex flex-wrap gap-3">
             <Link
               href="/shop"
-              className="inline-flex h-[54px] items-center border-[1.5px] border-bone bg-bone px-7 text-[15px] font-semibold text-night hover:bg-white"
+              className="inline-flex h-[54px] items-center border-[1.5px] border-night bg-night px-7 text-[15px] font-semibold text-bone hover:bg-black focus-visible:outline-night"
             >
               Shop the jeans
             </Link>
             <Link
               href="/contact"
-              className="inline-flex h-[54px] items-center border-[1.5px] border-bone px-7 text-[15px] font-semibold"
+              className="inline-flex h-[54px] items-center border-[1.5px] border-night px-7 text-[15px] font-semibold focus-visible:outline-night"
             >
               Get in touch
             </Link>
           </div>
         </div>
-      </div>
-    </div>
+      </section>
+    </>
   );
 }
