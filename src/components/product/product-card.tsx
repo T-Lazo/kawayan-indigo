@@ -1,8 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { formatPrice, photoStyle, type Product } from "@/lib/products";
 
-/** Shop card: the photo stays clean; name, meaning and price sit underneath it. */
+/**
+ * Shop card: the photo stays clean; name, meaning and price sit underneath it. The page it links to is
+ * loaded ahead of time, so the photo can grow into the one there.
+ */
 export function ProductCard({
   product,
   sizes,
@@ -15,16 +19,20 @@ export function ProductCard({
   const { card } = product;
 
   return (
-    <Link href={`/products/${product.handle}`} className={`group block ${className}`}>
+    <Link href={`/products/${product.handle}`} prefetch className={`group block ${className}`}>
       <div className="product-photo relative aspect-[4/5] overflow-hidden bg-night-2">
-        <Image
-          src={card.src}
-          alt={card.alt}
-          fill
-          sizes={sizes}
-          style={photoStyle(card)}
-          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-        />
+        <ViewTransition name={`photo-${product.handle}`} share="photo-grow" default="none">
+          <div className="absolute inset-0 overflow-hidden">
+            <Image
+              src={card.src}
+              alt={card.alt}
+              fill
+              sizes={sizes}
+              style={photoStyle(card)}
+              className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+            />
+          </div>
+        </ViewTransition>
         <span
           className={`absolute top-5 left-5 border-[1.5px] px-2.5 pt-1.5 pb-1 font-label text-[13px] leading-none font-semibold ${
             product.available ? "border-bone bg-night/70 text-bone" : "border-selvedge bg-selvedge text-white"

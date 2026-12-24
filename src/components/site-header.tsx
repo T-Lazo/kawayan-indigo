@@ -41,7 +41,7 @@ export function SiteHeader() {
 
   return (
     <header
-      className={`sticky top-0 z-40 h-(--header-h) transition-colors duration-300 ${
+      className={`[view-transition-name:site-header] sticky top-0 z-40 h-(--header-h) transition-colors duration-300 ${
         solid ? "border-b border-rule bg-night" : "border-b border-transparent bg-transparent"
       }`}
     >
