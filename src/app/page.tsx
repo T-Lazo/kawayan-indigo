@@ -139,8 +139,11 @@ export default function Home() {
       <section className="bg-bone-2 text-night">
         <div className="mx-auto grid max-w-[1440px] md:grid-cols-2">
           <div className="grid gap-2 md:min-h-[720px] md:grid-rows-2 md:gap-3">
-            {carePhotos.map((img) => (
-              <div key={img.src} className="relative aspect-[3/2] overflow-hidden md:aspect-auto">
+            {carePhotos.map((img, i) => (
+              <div
+                key={img.src}
+                className={`relative aspect-[3/2] overflow-hidden md:aspect-auto ${i === 0 ? "rounded-br-curve" : "rounded-tl-curve"}`}
+              >
                 <Image
                   src={img.src}
                   alt={img.alt}
