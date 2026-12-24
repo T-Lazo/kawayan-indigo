@@ -120,6 +120,23 @@ async function ProductView({ params }: { params: PageProps<"/products/[handle]">
         </div>
       </div>
 
+      {product.quote && (
+        <figure className="mx-auto max-w-[1440px] px-5 pb-16 md:px-12 md:py-24">
+          <blockquote className="max-w-[20ch] font-display text-[clamp(3rem,7vw,6rem)] leading-[0.92] font-black text-balance uppercase">
+            “{product.quote.text}”
+          </blockquote>
+          <figcaption className="mt-6 font-label text-[15px] text-muted">
+            Franz, founder and designer ·{" "}
+            <a
+              href={product.quote.href}
+              className="font-semibold text-bone underline decoration-rule underline-offset-4 hover:decoration-bone"
+            >
+              See the post
+            </a>
+          </figcaption>
+        </figure>
+      )}
+
       {others.length > 0 && (
         <section className="mx-auto max-w-[1440px] border-t border-rule px-5 pt-14 pb-24 md:px-12">
           <h2 className="font-display text-5xl leading-[0.95] font-extrabold uppercase md:text-6xl">More from Kawayan Indigo</h2>
