@@ -3,6 +3,7 @@ import Link from "next/link";
 import { HeroPhoto } from "@/components/hero-photo";
 import { Lookbook } from "@/components/lookbook";
 import { Marquee } from "@/components/marquee";
+import { Moments } from "@/components/moments";
 import { ProductRow } from "@/components/product/product-row";
 import { careSteps } from "@/lib/care";
 import { formatPrice, photo, photoStyle, products } from "@/lib/products";
@@ -104,6 +105,10 @@ export default function Home() {
         <Marquee items={bannerItems} />
       </div>
 
+      <Lookbook photos={lookbook} />
+
+      <ProductRow />
+
       <section className="bg-bone-2 py-16 text-night md:py-24">
         <div className="mx-auto max-w-[1440px] px-5 md:px-12">
           <h2 className="font-display text-[clamp(60px,8vw,88px)] leading-[0.9] font-black text-balance uppercase">
@@ -132,9 +137,7 @@ export default function Home() {
         </div>
       </section>
 
-      <Lookbook photos={lookbook} />
-
-      <ProductRow />
+      <Moments />
 
       <section className="bg-bone-2 text-night">
         <div className="mx-auto grid max-w-[1440px] md:grid-cols-2">
