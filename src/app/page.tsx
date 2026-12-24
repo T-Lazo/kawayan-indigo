@@ -1,14 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Lookbook } from "@/components/lookbook";
 import { Marquee } from "@/components/marquee";
 import { careSteps } from "@/lib/care";
-import { formatPrice, photo, photoStyle, products } from "@/lib/products";
+import { formatPrice, photo, products } from "@/lib/products";
 
 const hero = photo("DSCF2158.jpg", 3120, 2080, "Stacked pairs of raw selvedge jeans showing gold pocket stitching");
 
 const lookbook = [
   photo("DSCF3152.jpg", 2080, 3698, "Kawayan Indigo jeans on the street"),
+  photo("DSCF2932.jpg", 2080, 2600, "Two models in wide-leg jeans leaning against a dark wall"),
   photo("DSCF2506.jpg", 2080, 3698, "Binakol worn outside a shopfront"),
+  photo("DSCF2915-1.jpg", 2080, 3697, "Haligi-01 from the back and the front"),
+  photo("street-sitting.jpg", 1600, 900, "Close-up of wide-leg jeans on two people sitting on a stone wall"),
   photo("DSCF2657-1.jpg", 2080, 3698, "Two people walking past a brick building in Binakol"),
   photo("DSCF2926.jpg", 2080, 3697, "Haligi-01 worn by two models against a dark wall"),
 ];
@@ -137,26 +141,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="lookbook" className="scroll-mt-(--header-h) pt-16 md:pt-24">
-        <div className="mx-auto flex max-w-[1440px] items-end justify-between gap-6 px-5 md:px-12">
-          <h2 className="font-display text-5xl leading-[0.95] font-extrabold uppercase md:text-7xl">Lookbook</h2>
-          <p className="hidden font-label text-[15px] text-muted md:block">From the street shoots</p>
-        </div>
-        <div className="mt-8 grid grid-cols-2 gap-1 md:mt-10 md:grid-cols-4">
-          {lookbook.map((img) => (
-            <div key={img.src} className="relative aspect-[3/5] overflow-hidden">
-              <Image
-                src={img.src}
-                alt={img.alt}
-                fill
-                sizes="(min-width: 768px) 25vw, 50vw"
-                style={photoStyle(img)}
-                className="object-cover"
-              />
-            </div>
-          ))}
-        </div>
-      </section>
+      <Lookbook photos={lookbook} />
 
       <section className="mt-16 bg-bone-2 text-night md:mt-24">
         <div className="mx-auto grid max-w-[1440px] md:grid-cols-2">

@@ -62,3 +62,16 @@ body {
     animation-play-state: paused;
   }
 }
+
+.lookbook-track {
+  --gutter: 20px;
+  padding-inline: max(var(--gutter), calc((100vw - 1440px) / 2 + var(--gutter)));
+  scroll-padding-inline: max(var(--gutter), calc((100vw - 1440px) / 2 + var(--gutter)));
+  scrollbar-width: none;
+}
+
+@media (min-width: 768px) {
+  .lookbook-track {
+    --gutter: 48px;
+  }
+}
