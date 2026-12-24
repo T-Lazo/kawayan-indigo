@@ -32,9 +32,12 @@ body {
   line-height: 1.6;
 }
 
-:focus-visible {
-  outline: 2px solid var(--color-bone);
-  outline-offset: 3px;
+/* In the base layer so sections on cream can switch the outline to a dark one. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-bone);
+    outline-offset: 3px;
+  }
 }
 
 /* The logo is a single-colour mark that takes the surrounding text colour. */
