@@ -217,7 +217,7 @@ body:has(.hero-only) > :not(main) {
 
 @media (max-width: 767px) {
   .hero-only {
-    --copy: calc((100vw - 40px) * 0.352 + 40px);
+    --copy: calc((100vw - 40px) * 0.528 + 126px);
     min-height: 0;
   }
 }
