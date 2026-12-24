@@ -14,17 +14,22 @@ export type CartLine = {
   quantity: number;
 };
 
+/** The line taken out last, and where it sat, so it can be put back. */
+type Removed = { line: CartLine; index: number };
+
 type NewLine = Omit<CartLine, "id" | "quantity">;
 
 type CartContextValue = {
   lines: CartLine[];
   count: number;
   subtotal: number;
+  removed: Removed | null;
   open: boolean;
   setOpen: (open: boolean) => void;
   add: (line: NewLine) => void;
   setQuantity: (id: string, quantity: number) => void;
   remove: (id: string) => void;
+  undoRemove: () => void;
 };
 
 const STORAGE_KEY = "ki-cart";
@@ -36,7 +41,8 @@ const lineId = (l: NewLine) => [l.handle, l.waist, l.inseam, l.fit, l.tag].join(
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [lines, setLines] = useState<CartLine[]>([]);
   const [loaded, setLoaded] = useState(false);
-  const [open, setOpen] = useState(false);
+  const [removed, setRemoved] = useState<Removed | null>(null);
+  const [open, setOpenState] = useState(false);
 
   // Read after mount so the server and first client render agree.
   useEffect(() => {
@@ -59,36 +65,63 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   }, [lines, loaded]);
 
-  const add = useCallback((line: NewLine) => {
-    const id = lineId(line);
-    setLines((prev) => {
-      const existing = prev.find((l) => l.id === id);
-      if (existing) return prev.map((l) => (l.id === id ? { ...l, quantity: l.quantity + 1 } : l));
-      return [...prev, { ...line, id, quantity: 1 }];
-    });
-    setOpen(true);
+  // Undo lasts until the bag is opened again, so it stays put while the bag slides shut.
+  const setOpen = useCallback((next: boolean) => {
+    if (next) setRemoved(null);
+    setOpenState(next);
   }, []);
 
-  const setQuantity = useCallback((id: string, quantity: number) => {
-    setLines((prev) =>
-      quantity < 1 ? prev.filter((l) => l.id !== id) : prev.map((l) => (l.id === id ? { ...l, quantity } : l)),
-    );
-  }, []);
+  const add = useCallback(
+    (line: NewLine) => {
+      const id = lineId(line);
+      setLines((prev) => {
+        const existing = prev.find((l) => l.id === id);
+        if (existing) return prev.map((l) => (l.id === id ? { ...l, quantity: l.quantity + 1 } : l));
+        return [...prev, { ...line, id, quantity: 1 }];
+      });
+      setOpen(true);
+    },
+    [setOpen],
+  );
 
-  const remove = useCallback((id: string) => setLines((prev) => prev.filter((l) => l.id !== id)), []);
+  const remove = useCallback(
+    (id: string) => {
+      const index = lines.findIndex((l) => l.id === id);
+      if (index < 0) return;
+      setRemoved({ line: lines[index], index });
+      setLines(lines.filter((l) => l.id !== id));
+    },
+    [lines],
+  );
+
+  const undoRemove = useCallback(() => {
+    if (!removed) return;
+    setLines((prev) => prev.toSpliced(removed.index, 0, removed.line));
+    setRemoved(null);
+  }, [removed]);
+
+  const setQuantity = useCallback(
+    (id: string, quantity: number) => {
+      if (quantity < 1) remove(id);
+      else setLines((prev) => prev.map((l) => (l.id === id ? { ...l, quantity } : l)));
+    },
+    [remove],
+  );
 
   const value = useMemo(
     () => ({
       lines,
       count: lines.reduce((n, l) => n + l.quantity, 0),
       subtotal: lines.reduce((n, l) => n + l.price * l.quantity, 0),
+      removed,
       open,
       setOpen,
       add,
       setQuantity,
       remove,
+      undoRemove,
     }),
-    [lines, open, add, setQuantity, remove],
+    [lines, removed, open, setOpen, add, setQuantity, remove, undoRemove],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

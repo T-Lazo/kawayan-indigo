@@ -3,11 +3,23 @@
 import { Drawer } from "@base-ui/react/drawer";
 import { Cross1Icon, MinusIcon, PlusIcon } from "@radix-ui/react-icons";
 import Link from "next/link";
-import { useCart } from "@/components/cart/cart-context";
+import { useRef } from "react";
+import { type CartLine, useCart } from "@/components/cart/cart-context";
 import { formatPrice } from "@/lib/products";
 
 export function CartDrawer() {
-  const { lines, subtotal, open, setOpen, setQuantity, remove } = useCart();
+  const { lines, removed, subtotal, open, setOpen, setQuantity, remove, undoRemove } = useCart();
+  /** The line just put back, so keyboard focus can return to it. */
+  const restored = useRef<string | null>(null);
+
+  // The removed line keeps its place in the list until the bag is opened again.
+  const rows: (CartLine | null)[] = [...lines];
+  if (removed) rows.splice(removed.index, 0, null);
+
+  const undo = () => {
+    restored.current = removed?.line.id ?? null;
+    undoRemove();
+  };
 
   return (
     <Drawer.Root swipeDirection="right" open={open} onOpenChange={setOpen}>
@@ -26,7 +38,8 @@ export function CartDrawer() {
             </div>
 
             {lines.length === 0 ? (
-              <div className="flex flex-1 flex-col items-start gap-6 px-6 py-10">
+              <div className="flex flex-1 flex-col items-start gap-6 px-6 pb-10">
+                {removed ? <UndoRow name={removed.line.name} onUndo={undo} /> : <div className="pt-4" />}
                 <Drawer.Description className="text-muted">Your bag is empty.</Drawer.Description>
                 <Link
                   href="/shop"
@@ -42,56 +55,67 @@ export function CartDrawer() {
                   {lines.length} {lines.length === 1 ? "item" : "items"} in your bag
                 </Drawer.Description>
                 <ul className="flex-1 divide-y divide-rule overflow-y-auto overscroll-contain px-6">
-                  {lines.map((line) => (
-                    <li key={line.id} className="py-6">
-                      <div className="flex items-start justify-between gap-4">
-                        <div>
-                          <p className="font-display text-2xl leading-none font-extrabold uppercase">{line.name}</p>
-                          <p className="mt-2 font-label text-[15px] text-muted">
-                            Waist {line.waist} · Inseam {line.inseam} · {line.fit}
-                          </p>
-                          {line.tag && (
-                            <p className="font-label text-[15px] text-muted">
-                              Leather tag: <span className="text-bone">{line.tag}</span>
+                  {rows.map((line) =>
+                    line === null ? (
+                      <li key="removed">
+                        <UndoRow name={removed!.line.name} onUndo={undo} />
+                      </li>
+                    ) : (
+                      <li key={line.id} className="py-6">
+                        <div className="flex items-start justify-between gap-4">
+                          <div>
+                            <p className="font-display text-2xl leading-none font-extrabold uppercase">{line.name}</p>
+                            <p className="mt-2 font-label text-[15px] text-muted">
+                              Waist {line.waist} · Inseam {line.inseam} · {line.fit}
                             </p>
-                          )}
+                            {line.tag && (
+                              <p className="font-label text-[15px] text-muted">
+                                Leather tag: <span className="text-bone">{line.tag}</span>
+                              </p>
+                            )}
+                          </div>
+                          <p className="font-display text-2xl leading-none font-extrabold">
+                            {formatPrice(line.price * line.quantity)}
+                          </p>
                         </div>
-                        <p className="font-display text-2xl leading-none font-extrabold">
-                          {formatPrice(line.price * line.quantity)}
-                        </p>
-                      </div>
-                      <div className="mt-4 flex items-center justify-between">
-                        <div className="flex items-center border border-rule">
+                        <div className="mt-4 flex items-center justify-between">
+                          <div className="flex items-center border border-rule">
+                            <button
+                              type="button"
+                              aria-label={`One fewer ${line.name}`}
+                              onClick={() => setQuantity(line.id, line.quantity - 1)}
+                              className="press inline-flex size-10 [--press:0.86] items-center justify-center"
+                            >
+                              <MinusIcon />
+                            </button>
+                            <span aria-live="polite" className="w-8 text-center font-label">
+                              {line.quantity}
+                            </span>
+                            <button
+                              type="button"
+                              aria-label={`One more ${line.name}`}
+                              onClick={() => setQuantity(line.id, line.quantity + 1)}
+                              className="press inline-flex size-10 [--press:0.86] items-center justify-center"
+                            >
+                              <PlusIcon />
+                            </button>
+                          </div>
                           <button
                             type="button"
-                            aria-label={`One fewer ${line.name}`}
-                            onClick={() => setQuantity(line.id, line.quantity - 1)}
-                            className="press inline-flex size-10 [--press:0.86] items-center justify-center"
+                            ref={(el) => {
+                              if (!el || restored.current !== line.id) return;
+                              restored.current = null;
+                              el.focus();
+                            }}
+                            onClick={() => remove(line.id)}
+                            className="font-label text-[15px] text-muted underline underline-offset-4 hover:text-bone"
                           >
-                            <MinusIcon />
-                          </button>
-                          <span aria-live="polite" className="w-8 text-center font-label">
-                            {line.quantity}
-                          </span>
-                          <button
-                            type="button"
-                            aria-label={`One more ${line.name}`}
-                            onClick={() => setQuantity(line.id, line.quantity + 1)}
-                            className="press inline-flex size-10 [--press:0.86] items-center justify-center"
-                          >
-                            <PlusIcon />
+                            Remove
                           </button>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => remove(line.id)}
-                          className="font-label text-[15px] text-muted underline underline-offset-4 hover:text-bone"
-                        >
-                          Remove
-                        </button>
-                      </div>
-                    </li>
-                  ))}
+                      </li>
+                    ),
+                  )}
                 </ul>
                 <div className="border-t border-rule px-6 pt-5 pb-7">
                   <div className="flex items-baseline justify-between">
@@ -114,5 +138,23 @@ export function CartDrawer() {
         </Drawer.Viewport>
       </Drawer.Portal>
     </Drawer.Root>
+  );
+}
+
+/** Stands in for a line that was just removed. It takes focus, because the button pressed is gone. */
+function UndoRow({ name, onUndo }: { name: string; onUndo: () => void }) {
+  return (
+    <p className="flex w-full items-center justify-between py-6 font-label text-[15px] text-muted">
+      {name} removed
+      <button
+        type="button"
+        autoFocus
+        aria-label={`Undo, put ${name} back`}
+        onClick={onUndo}
+        className="press -my-2 py-2 font-semibold text-bone underline underline-offset-4"
+      >
+        Undo
+      </button>
+    </p>
   );
 }
