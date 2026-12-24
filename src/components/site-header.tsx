@@ -4,7 +4,7 @@ import { Drawer } from "@base-ui/react/drawer";
 import { Cross1Icon, HamburgerMenuIcon } from "@radix-ui/react-icons";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useCart } from "@/components/cart/cart-context";
 import { BagIcon } from "@/components/icons";
 
@@ -20,12 +20,16 @@ const helpLinks = [
 ];
 
 /**
+ * Tells the header it's on the homepage. The address isn't known while an unlisted page, such as a
+ * mistyped product, is built on request, so this sits in its own Suspense and the header starts solid.
+ */
+const OverHero = () => (usePathname() === "/" ? <span data-over-hero hidden /> : null);
+
+/**
  * Sticky header. On the homepage it sits over the hero's top fade until the page scrolls,
  * then turns solid so links never sit on bare photography.
  */
 export function SiteHeader() {
-  const pathname = usePathname();
-  const overHero = pathname === "/";
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const { count, setOpen: setCartOpen } = useCart();
@@ -37,14 +41,15 @@ export function SiteHeader() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const solid = !overHero || scrolled;
-
   return (
     <header
-      className={`[view-transition-name:site-header] sticky top-0 z-40 h-(--header-h) transition-colors duration-300 ${
-        solid ? "border-b border-rule bg-night" : "border-b border-transparent bg-transparent"
+      className={`[view-transition-name:site-header] sticky top-0 z-40 h-(--header-h) border-b border-rule bg-night transition-colors duration-300 ${
+        scrolled ? "" : "has-data-over-hero:border-transparent has-data-over-hero:bg-transparent"
       }`}
     >
+      <Suspense>
+        <OverHero />
+      </Suspense>
       <div className="mx-auto grid h-full max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center px-5 md:px-9">
         <nav aria-label="Main" className="hidden gap-7 text-[15px] font-semibold md:flex">
           {primaryLinks.map((link) => (
