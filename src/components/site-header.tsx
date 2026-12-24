@@ -15,7 +15,7 @@ const primaryLinks = [
 ];
 
 const helpLinks = [
-  { href: "/denim-care", label: "Denim care" },
+  { href: "/denim-care", label: "Denim Care" },
   { href: "/contact", label: "Contact" },
 ];
 
