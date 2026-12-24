@@ -17,7 +17,7 @@ async function storefront<T>(query: string, variables: Record<string, unknown>, 
       ...(buyerIp && { "Shopify-Storefront-Buyer-IP": buyerIp }),
     },
     body: JSON.stringify({ query, variables }),
-    signal: AbortSignal.timeout(8000),
+    signal: AbortSignal.timeout(5000),
   });
   if (!response.ok) throw new Error(`Shopify answered with status ${response.status}`);
   const { data, errors } = await response.json();
