@@ -116,9 +116,6 @@ export default function Home() {
           <h2 className="font-display text-[clamp(60px,8vw,88px)] leading-[0.9] font-black text-balance uppercase">
             Made after you order.
           </h2>
-          <p className="mt-4 text-lg leading-relaxed text-ink-soft md:mt-5 md:text-xl">
-            Each piece is cut and sewn once you&apos;ve chosen your size and fit.
-          </p>
           <ol className="mt-10 grid gap-10 md:mt-12 md:grid-cols-3 md:gap-6">
             {steps.map((step, i) => (
               <li key={step.title}>
