@@ -12,15 +12,15 @@ export const metadata: Metadata = {
 
 const workroom = photo(
   "workroom.jpg",
-  1800,
-  1200,
+  3600,
+  2400,
   "Attic workroom with sewing machines, thread on a pegboard and a roll of denim across the table",
 );
 
 const workshop = [
-  photo("juki.jpg", 1200, 2135, "Juki sewing machine with navy and white thread"),
-  photo("sewing.jpg", 1200, 1674, "Someone sewing a panel of denim, wearing cuffed selvedge jeans"),
-  photo("selvedge-roll.jpg", 1600, 1067, "Roll of raw indigo denim showing the selvedge edge"),
+  photo("juki.jpg", 2400, 4270, "Juki sewing machine with navy and white thread"),
+  photo("sewing.jpg", 2400, 3348, "Someone sewing a panel of denim, wearing cuffed selvedge jeans"),
+  photo("selvedge-roll.jpg", 3200, 2134, "Roll of raw indigo denim showing the selvedge edge"),
 ];
 
 export default function AboutPage() {
@@ -36,6 +36,7 @@ export default function AboutPage() {
               alt="Franz, founder and designer of Kawayan Indigo"
               fill
               preload
+              quality={90}
               sizes="(min-width: 768px) 42vw, 100vw"
               className="object-cover"
             />
@@ -101,6 +102,7 @@ export default function AboutPage() {
               src={workroom.src}
               alt={workroom.alt}
               fill
+              quality={90}
               sizes="(min-width: 1440px) 1344px, 100vw"
               className="object-cover object-[50%_85%]"
             />
@@ -121,6 +123,7 @@ export default function AboutPage() {
                     src={img.src}
                     alt={img.alt}
                     fill
+                    quality={90}
                     sizes={wide ? "(min-width: 768px) 54vw, 100vw" : "(min-width: 768px) 26vw, 56vw"}
                     className="object-cover"
                   />
