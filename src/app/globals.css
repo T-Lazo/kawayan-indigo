@@ -14,6 +14,9 @@
   --color-muted: #a8a294;
   --color-ink-soft: #2b2724;
   --color-rule: rgb(244 240 220 / 0.16);
+
+  /* The one curve used on photo corners, taken from the sweep of the pocket stitching. */
+  --radius-curve: clamp(36px, 7vw, 112px);
 }
 
 @theme inline {
