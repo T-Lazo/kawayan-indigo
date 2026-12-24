@@ -3,6 +3,7 @@ import Link from "next/link";
 import { HeroPhoto } from "@/components/hero-photo";
 import { Lookbook } from "@/components/lookbook";
 import { Marquee } from "@/components/marquee";
+import { Moments } from "@/components/moments";
 import { ProductRow } from "@/components/product/product-row";
 import { careSteps } from "@/lib/care";
 import { formatPrice, photo, photoStyle, products } from "@/lib/products";
@@ -135,6 +136,8 @@ export default function Home() {
           </ol>
         </div>
       </section>
+
+      <Moments />
 
       <section className="bg-bone-2 text-night">
         <div className="mx-auto grid max-w-[1440px] md:grid-cols-2">
