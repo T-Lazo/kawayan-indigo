@@ -38,7 +38,7 @@ export function Lookbook({ photos }: { photos: Photo[] }) {
   }, []);
 
   const button =
-    "grid size-11 place-items-center md:size-[54px] border-[1.5px] border-bone transition-transform duration-100 ease-out hover:bg-bone hover:text-night motion-safe:not-aria-disabled:active:scale-94 aria-disabled:cursor-default aria-disabled:border-rule aria-disabled:bg-transparent aria-disabled:text-muted";
+    "press grid size-11 [--press:0.92] place-items-center md:size-[54px] border-[1.5px] border-bone hover:bg-bone hover:text-night aria-disabled:cursor-default aria-disabled:border-rule aria-disabled:bg-transparent aria-disabled:text-muted";
 
   return (
     <section id="lookbook" aria-labelledby="lookbook-title" className="scroll-mt-(--header-h) pt-12 md:pt-24">

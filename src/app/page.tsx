@@ -87,13 +87,13 @@ export default function Home() {
                 <div className="grid gap-3 md:flex">
                   <Link
                     href="/shop"
-                    className="inline-flex h-[54px] items-center justify-center border-[1.5px] border-bone bg-bone px-8 text-[15px] font-semibold text-night hover:bg-white"
+                    className="press inline-flex h-[54px] items-center justify-center border-[1.5px] border-bone bg-bone px-8 text-[15px] font-semibold text-night hover:bg-white"
                   >
                     Shop
                   </Link>
                   <Link
                     href="#lookbook"
-                    className="hidden h-[54px] items-center justify-center border-[1.5px] border-bone bg-night/35 px-8 text-[15px] font-semibold hover:bg-bone hover:text-night md:inline-flex"
+                    className="press hidden h-[54px] items-center justify-center border-[1.5px] border-bone bg-night/35 px-8 text-[15px] font-semibold hover:bg-bone hover:text-night md:inline-flex"
                   >
                     Lookbook
                   </Link>
@@ -181,7 +181,7 @@ export default function Home() {
               </ol>
               <Link
                 href="/denim-care"
-                className="mt-8 inline-flex h-[54px] items-center self-start bg-night px-7 text-[15px] font-semibold text-bone hover:bg-black focus-visible:outline-night md:mt-10"
+                className="press mt-8 inline-flex h-[54px] items-center self-start bg-night px-7 text-[15px] font-semibold text-bone hover:bg-black focus-visible:outline-night md:mt-10"
               >
                 Read the care guide
               </Link>

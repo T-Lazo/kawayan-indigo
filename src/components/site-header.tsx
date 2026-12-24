@@ -57,7 +57,7 @@ export function SiteHeader() {
         <Drawer.Root swipeDirection="left" open={menuOpen} onOpenChange={setMenuOpen}>
           <Drawer.Trigger
             aria-label="Open menu"
-            className="-ml-2 inline-flex size-11 items-center justify-center md:hidden"
+            className="press -ml-2 inline-flex size-11 [--press:0.88] items-center justify-center md:hidden"
           >
             <HamburgerMenuIcon width={22} height={22} />
           </Drawer.Trigger>
@@ -69,7 +69,7 @@ export function SiteHeader() {
                   <Drawer.Title className="font-label text-sm text-muted">Menu</Drawer.Title>
                   <Drawer.Close
                     aria-label="Close menu"
-                    className="-mr-2 inline-flex size-11 items-center justify-center"
+                    className="press -mr-2 inline-flex size-11 [--press:0.88] items-center justify-center"
                   >
                     <Cross1Icon width={20} height={20} />
                   </Drawer.Close>
@@ -110,7 +110,7 @@ export function SiteHeader() {
             type="button"
             aria-label={count ? `Open bag, ${count} ${count === 1 ? "item" : "items"}` : "Open bag"}
             onClick={() => setCartOpen(true)}
-            className="relative -mr-2 inline-flex size-11 items-center justify-center"
+            className="press relative -mr-2 inline-flex size-11 [--press:0.88] items-center justify-center"
           >
             <BagIcon />
             {count > 0 && (

@@ -162,13 +162,13 @@ export default function AboutPage() {
           <div className="mt-12 flex flex-wrap gap-3">
             <Link
               href="/shop"
-              className="inline-flex h-[54px] items-center border-[1.5px] border-bone bg-bone px-7 text-[15px] font-semibold text-night hover:bg-white"
+              className="press inline-flex h-[54px] items-center border-[1.5px] border-bone bg-bone px-7 text-[15px] font-semibold text-night hover:bg-white"
             >
               Shop the jeans
             </Link>
             <Link
               href="/contact"
-              className="inline-flex h-[54px] items-center border-[1.5px] border-bone px-7 text-[15px] font-semibold"
+              className="press inline-flex h-[54px] items-center border-[1.5px] border-bone px-7 text-[15px] font-semibold"
             >
               Get in touch
             </Link>
