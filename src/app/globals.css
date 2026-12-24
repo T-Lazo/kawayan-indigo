@@ -74,6 +74,18 @@ body {
   }
 }
 
+@keyframes lookbook-nudge {
+  40% {
+    transform: translate(-96px, -6px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lookbook-track[data-nudge] .lookbook-photo {
+    animation: lookbook-nudge 1.5s cubic-bezier(0.45, 0, 0.2, 1);
+  }
+}
+
 .lookbook-track {
   --gutter: 20px;
   padding-inline: max(var(--gutter), calc((100vw - 1440px) / 2 + var(--gutter)));

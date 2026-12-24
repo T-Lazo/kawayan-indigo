@@ -4,7 +4,7 @@ import { Lookbook } from "@/components/lookbook";
 import { Marquee } from "@/components/marquee";
 import { Newsletter } from "@/components/newsletter";
 import { careSteps } from "@/lib/care";
-import { formatPrice, photo, products } from "@/lib/products";
+import { formatPrice, photo, photoStyle, products } from "@/lib/products";
 
 const hero = photo("hero-denim.jpg", 3840, 2560, "Stacked pairs of raw selvedge jeans showing gold pocket stitching");
 
@@ -36,13 +36,20 @@ const steps = [
   },
 ];
 
-const carePhoto = photo("DSCF4012.jpg", 2080, 3120, "Open button fly showing the woven binakol pocket bags");
+const carePhotos = [
+  photo("denim-manual.jpg", 2080, 1387, "The Denim Manual, a book bound in denim, lying on raw denim"),
+  {
+    ...photo("DSCF4012.jpg", 2080, 3120, "Open button fly showing the woven binakol pocket bags"),
+    position: "50% 22%",
+  },
+];
 
 export default function Home() {
   const bannerItems = [
     "All jeans are made to order",
     "2–4 weeks to make",
     "1–3 working days to deliver in Ireland",
+    "Shown at Common Thread, Dublin Independent Fashion Week 2026",
     ...products.map((p) => `${p.name} ${p.weight} · ${p.available ? formatPrice(p.price) : "sold out"}`),
   ];
 
@@ -70,32 +77,29 @@ export default function Home() {
           />
           {/* The shade is sized by the copy, so the text stays readable however tall it wraps. */}
           <div className="absolute inset-x-0 bottom-0 bg-[linear-gradient(rgb(10_9_10/0)_0px,rgb(10_9_10/.8)_120px,rgb(10_9_10/.88)_100%)] pt-32">
-            <div className="mx-auto grid max-w-[1440px] items-end gap-7 px-5 pb-10 md:grid-cols-[1.5fr_1fr] md:gap-12 md:px-12 md:pb-14">
-              <div>
-                <p className="mb-4 font-label text-sm font-medium text-thread md:mb-5">
-                  Common Thread runway · Dublin Independent Fashion Week 2026
-                </p>
-                <h1 className="font-display text-[clamp(64px,9vw,128px)] leading-[0.88] font-black uppercase">
-                  Denim made
-                  <br />
+            <div className="mx-auto max-w-[1440px] px-5 pb-8 md:px-12 md:pb-10">
+              {/* Sized from the row's own width, so the headline always runs edge to edge. */}
+              <div className="@container">
+                <h1 className="font-display text-[20cqw] leading-[0.88] font-black uppercase md:text-[10.1cqw] md:whitespace-nowrap">
+                  Denim made <br className="md:hidden" />
                   to measure.
                 </h1>
               </div>
-              <div>
-                <p className="max-w-[36ch] text-lg leading-relaxed md:text-xl">
-                  Raw selvedge denim, made to order in your size. Every pair is named after something from the
-                  Philippines.
+              <div className="mt-6 grid gap-6 border-t border-bone/30 pt-6 md:mt-7 md:grid-cols-[1fr_auto] md:items-center md:gap-10">
+                <p className="text-[17px] leading-relaxed md:text-lg">
+                  <span className="md:block">Raw selvedge denim, made to order in your size. </span>
+                  <span className="md:block">Every pair is named after something from the Philippines.</span>
                 </p>
-                <div className="mt-6 flex gap-3 md:mt-7">
+                <div className="grid grid-cols-2 gap-3 md:flex">
                   <Link
                     href="/shop"
-                    className="inline-flex h-[54px] items-center border-[1.5px] border-bone bg-bone px-7 text-[15px] font-semibold text-night hover:bg-white"
+                    className="inline-flex h-[54px] items-center justify-center border-[1.5px] border-bone bg-bone px-8 text-[15px] font-semibold text-night hover:bg-white"
                   >
                     Shop
                   </Link>
                   <Link
                     href="#lookbook"
-                    className="inline-flex h-[54px] items-center border-[1.5px] border-bone bg-night/35 px-7 text-[15px] font-semibold"
+                    className="inline-flex h-[54px] items-center justify-center border-[1.5px] border-bone bg-night/35 px-8 text-[15px] font-semibold hover:bg-bone hover:text-night"
                   >
                     Lookbook
                   </Link>
@@ -110,16 +114,12 @@ export default function Home() {
 
       <section className="bg-bone-2 py-16 text-night md:py-24">
         <div className="mx-auto max-w-[1440px] px-5 md:px-12">
-          <div className="grid items-end gap-6 md:grid-cols-2 md:gap-12">
-            <h2 className="font-display text-[clamp(60px,8vw,88px)] leading-[0.9] font-black uppercase">
-              Made after
-              <br />
-              you order.
-            </h2>
-            <p className="max-w-[44ch] text-lg leading-relaxed text-ink-soft">
-              Each piece is cut and sewn once you&apos;ve chosen your size and fit.
-            </p>
-          </div>
+          <h2 className="font-display text-[clamp(60px,8vw,88px)] leading-[0.9] font-black text-balance uppercase">
+            Made after you order.
+          </h2>
+          <p className="mt-4 text-lg leading-relaxed text-ink-soft md:mt-5 md:text-xl">
+            Each piece is cut and sewn once you&apos;ve chosen your size and fit.
+          </p>
           <ol className="mt-10 grid gap-10 md:mt-12 md:grid-cols-3 md:gap-6">
             {steps.map((step, i) => (
               <li key={step.title}>
@@ -147,14 +147,19 @@ export default function Home() {
 
       <section className="mt-16 bg-bone-2 text-night md:mt-24">
         <div className="mx-auto grid max-w-[1440px] md:grid-cols-2">
-          <div className="relative aspect-[4/5] overflow-hidden md:aspect-auto md:min-h-[680px]">
-            <Image
-              src={carePhoto.src}
-              alt={carePhoto.alt}
-              fill
-              sizes="(min-width: 768px) 50vw, 100vw"
-              className="object-cover"
-            />
+          <div className="grid gap-2 md:min-h-[720px] md:grid-rows-2 md:gap-3">
+            {carePhotos.map((img) => (
+              <div key={img.src} className="relative aspect-[3/2] overflow-hidden md:aspect-auto">
+                <Image
+                  src={img.src}
+                  alt={img.alt}
+                  fill
+                  sizes="(min-width: 768px) 50vw, 100vw"
+                  style={photoStyle(img)}
+                  className="object-cover"
+                />
+              </div>
+            ))}
           </div>
           <div className="flex flex-col justify-center px-5 py-16 md:px-12 md:py-24">
             <h2 className="font-display text-[clamp(60px,8vw,88px)] leading-[0.9] font-black uppercase">Denim care</h2>
