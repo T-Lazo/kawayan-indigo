@@ -5,8 +5,6 @@
 
 import type { CSSProperties } from "react";
 
-const CDN = "https://cdn.shopify.com/s/files/1/0952/0431/1426/files";
-
 export type Photo = {
   src: string;
   width: number;
@@ -39,10 +37,11 @@ export type Product = {
   images: Photo[];
 };
 
-const MIRRORED = new Set(["DSCF2926.jpg", "DSCF2657-1_0242be4b-e1ef-4107-a771-f388d7b82167.jpg"]);
+const MIRRORED = new Set(["DSCF2926.jpg", "DSCF2657-1.jpg"]);
 
+/** A photo from `public/photos`, with its pixel size. */
 export const photo = (file: string, width: number, height: number, alt: string): Photo => ({
-  src: `${CDN}/${file}`,
+  src: `/photos/${file}`,
   width,
   height,
   alt,
@@ -82,11 +81,11 @@ export const products: Product[] = [
       fit: ["Straight cut", "Wide leg"],
     },
     card: {
-      ...photo("DSCF2657-1_0242be4b-e1ef-4107-a771-f388d7b82167.jpg", 3375, 6000, "Two people walking past a brick building in Binakol"),
+      ...photo("DSCF2657-1.jpg", 2080, 3698, "Two people walking past a brick building in Binakol"),
       position: "35% 50%",
     },
     images: [
-      photo("DSCF2506.jpg", 3081, 5477, "Binakol worn outside a shopfront"),
+      photo("DSCF2506.jpg", 2080, 3698, "Binakol worn outside a shopfront"),
       photo("DSCF4009.jpg", 2080, 3120, "Coin pocket with copper rivets and gold stitching"),
       photo("DSCF4011.jpg", 2080, 3120, "Leather patch debossed with the carabao logo"),
       photo("DSCF4007.jpg", 2080, 3120, "Binakol laid flat, front"),
@@ -120,15 +119,15 @@ export const products: Product[] = [
       tagMaxLength: 10,
     },
     card: {
-      ...photo("DSCF2926.jpg", 3506, 6232, "Haligi-01 worn by two models against a dark wall"),
+      ...photo("DSCF2926.jpg", 2080, 3697, "Haligi-01 worn by two models against a dark wall"),
       position: "50% 60%",
     },
     images: [
-      { ...photo("DSCF2926.jpg", 3506, 6232, "Haligi-01 worn by two models against a dark wall"), position: "50% 100%" },
-      { ...photo("DSCF2915-1.jpg", 3506, 6232, "Haligi-01, full length"), position: "50% 100%" },
-      photo("dji_mimo_20251229_175922_266_1767031639897_photo.jpg", 1536, 1920, "Haligi-01 laid flat, front, with the printed waistband lining"),
-      photo("dji_mimo_20251229_175758_264_1767031736869_photo.jpg", 1536, 1920, "Haligi-01 with the button fly open, showing the crane-print lining"),
-      photo("dji_mimo_20251229_180206_267_1767031637577_photo.jpg", 1536, 1920, "Haligi-01 laid flat, back, with the leather patch"),
+      { ...photo("DSCF2926.jpg", 2080, 3697, "Haligi-01 worn by two models against a dark wall"), position: "50% 100%" },
+      { ...photo("DSCF2915-1.jpg", 2080, 3697, "Haligi-01, full length"), position: "50% 100%" },
+      photo("haligi-01-front.jpg", 1536, 1920, "Haligi-01 laid flat, front, with the printed waistband lining"),
+      photo("haligi-01-open-fly.jpg", 1536, 1920, "Haligi-01 with the button fly open, showing the crane-print lining"),
+      photo("haligi-01-back.jpg", 1536, 1920, "Haligi-01 laid flat, back, with the leather patch"),
     ],
   },
 ];

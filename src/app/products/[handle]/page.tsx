@@ -6,6 +6,7 @@ import { BuyBox } from "@/components/product/buy-box";
 import { Gallery } from "@/components/product/gallery";
 import { ProductCard } from "@/components/product/product-card";
 import { formatPrice, getProduct, products } from "@/lib/products";
+import { site } from "@/lib/site";
 
 export function generateStaticParams() {
   return products.map((p) => ({ handle: p.handle }));
@@ -55,14 +56,14 @@ async function ProductView({ params }: { params: PageProps<"/products/[handle]">
     "@type": "Product",
     name: product.name,
     description: product.description.join(" "),
-    image: product.images.map((img) => img.src),
+    image: product.images.map((img) => new URL(img.src, site.url).href),
     brand: { "@type": "Brand", name: "Kawayan Indigo" },
     offers: {
       "@type": "Offer",
       price: product.price.toFixed(2),
       priceCurrency: "EUR",
       availability: product.available ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-      url: `https://kawayanindigo.com/products/${product.handle}`,
+      url: `${site.url}/products/${product.handle}`,
     },
   };
 

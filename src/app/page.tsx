@@ -5,10 +5,10 @@ import { formatPrice, getProduct, photo, photoStyle } from "@/lib/products";
 const hero = photo("DSCF2158.jpg", 3120, 2080, "Stacked pairs of raw selvedge jeans showing gold pocket stitching");
 
 const lookbook = [
-  photo("DSCF3152.jpg", 2621, 4660, "Kawayan Indigo jeans on the street"),
-  photo("DSCF2506.jpg", 3081, 5477, "Binakol worn outside a shopfront"),
-  photo("DSCF2657-1_0242be4b-e1ef-4107-a771-f388d7b82167.jpg", 3375, 6000, "Two people walking past a brick building in Binakol"),
-  photo("DSCF2926.jpg", 3506, 6232, "Haligi-01 worn by two models against a dark wall"),
+  photo("DSCF3152.jpg", 2080, 3698, "Kawayan Indigo jeans on the street"),
+  photo("DSCF2506.jpg", 2080, 3698, "Binakol worn outside a shopfront"),
+  photo("DSCF2657-1.jpg", 2080, 3698, "Two people walking past a brick building in Binakol"),
+  photo("DSCF2926.jpg", 2080, 3697, "Haligi-01 worn by two models against a dark wall"),
 ];
 
 const steps = [
