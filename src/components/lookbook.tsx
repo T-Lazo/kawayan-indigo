@@ -70,6 +70,7 @@ export function Lookbook({ photos }: { photos: Photo[] }) {
       {/* The side padding lines the first photo up with the heading on every screen width. */}
       <ul
         ref={track}
+        data-seam="lookbook"
         tabIndex={0}
         aria-labelledby="lookbook-title"
         className="lookbook-track mt-8 flex cursor-grab snap-x gap-2 overflow-x-auto overscroll-x-contain select-none focus-visible:-outline-offset-2 active:cursor-grabbing md:mt-10 md:gap-3"

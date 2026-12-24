@@ -5,6 +5,7 @@ import { Lookbook } from "@/components/lookbook";
 import { Marquee } from "@/components/marquee";
 import { Moments } from "@/components/moments";
 import { ProductRow } from "@/components/product/product-row";
+import { Seam } from "@/components/seam";
 import { careSteps } from "@/lib/care";
 import { formatPrice, photo, photoStyle, products } from "@/lib/products";
 
@@ -105,80 +106,85 @@ export default function Home() {
         <Marquee items={bannerItems} />
       </div>
 
-      <Lookbook photos={lookbook} />
+      <div className="relative">
+        <Seam />
+        <Lookbook photos={lookbook} />
 
-      <ProductRow />
+        <ProductRow />
 
-      <section className="bg-bone-2 py-16 text-night md:py-24">
-        <div className="mx-auto max-w-[1440px] px-5 md:px-12">
-          <h2 className="font-display text-[clamp(60px,8vw,88px)] leading-[0.9] font-black text-balance uppercase">
-            How it&apos;s done
-          </h2>
-          <ol className="mt-10 grid gap-10 md:mt-12 md:grid-cols-3 md:gap-6">
-            {steps.map((step, i) => (
-              <li key={step.title}>
-                <div className="relative aspect-[4/5] overflow-hidden">
-                  <Image
-                    src={step.photo.src}
-                    alt={step.photo.alt}
-                    fill
-                    sizes="(min-width: 768px) 33vw, 100vw"
-                    className="object-cover"
-                  />
-                </div>
-                <span aria-hidden className="mt-5 block font-display text-[44px] leading-none font-black">
-                  0{i + 1}
-                </span>
-                <h3 className="mt-2 font-display text-[28px] leading-none font-extrabold uppercase">{step.title}</h3>
-                <p className="mt-2 max-w-[34ch] text-[17px] leading-relaxed text-ink-soft">{step.text}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <Moments />
-
-      <section className="bg-bone-2 text-night">
-        <div className="mx-auto grid max-w-[1440px] md:grid-cols-2">
-          <div className="grid gap-2 md:min-h-[720px] md:grid-rows-2 md:gap-3">
-            {carePhotos.map((img, i) => (
-              <div
-                key={img.src}
-                className={`relative aspect-[3/2] overflow-hidden md:aspect-auto ${i === 0 ? "rounded-br-curve" : "rounded-tl-curve"}`}
-              >
-                <Image
-                  src={img.src}
-                  alt={img.alt}
-                  fill
-                  sizes="(min-width: 768px) 50vw, 100vw"
-                  style={photoStyle(img)}
-                  className="object-cover"
-                />
-              </div>
-            ))}
-          </div>
-          <div className="flex flex-col justify-center px-5 py-16 md:px-12 md:py-24">
-            <h2 className="font-display text-[clamp(60px,8vw,88px)] leading-[0.9] font-black uppercase">Denim care</h2>
-            <ol className="mt-8 divide-y divide-night/20 border-y border-night/20 md:mt-10">
-              {careSteps.map((step, i) => (
-                <li key={step.title} className="flex items-baseline gap-5 py-5">
-                  <span aria-hidden className="w-6 font-display text-3xl leading-none font-black">
-                    {i + 1}
+        <section data-seam="how" className="bg-bone-2 py-16 text-night md:py-24">
+          <div className="mx-auto max-w-[1440px] px-5 md:px-12">
+            <h2 className="font-display text-[clamp(60px,8vw,88px)] leading-[0.9] font-black text-balance uppercase">
+              How it&apos;s done
+            </h2>
+            <ol data-seam="steps" className="mt-10 grid gap-10 md:mt-12 md:grid-cols-3 md:gap-6">
+              {steps.map((step, i) => (
+                <li key={step.title}>
+                  <div className="relative aspect-[4/5] overflow-hidden">
+                    <Image
+                      src={step.photo.src}
+                      alt={step.photo.alt}
+                      fill
+                      sizes="(min-width: 768px) 33vw, 100vw"
+                      className="object-cover"
+                    />
+                  </div>
+                  <span aria-hidden className="mt-5 block font-display text-[44px] leading-none font-black">
+                    0{i + 1}
                   </span>
-                  <h3 className="font-display text-3xl leading-none font-extrabold uppercase">{step.title}</h3>
+                  <h3 className="mt-2 font-display text-[28px] leading-none font-extrabold uppercase">{step.title}</h3>
+                  <p className="mt-2 max-w-[34ch] text-[17px] leading-relaxed text-ink-soft">{step.text}</p>
                 </li>
               ))}
             </ol>
-            <Link
-              href="/denim-care"
-              className="mt-8 inline-flex h-[54px] items-center self-start bg-night px-7 text-[15px] font-semibold text-bone hover:bg-black focus-visible:outline-night md:mt-10"
-            >
-              Read the care guide
-            </Link>
           </div>
-        </div>
-      </section>
+        </section>
+
+        <Moments />
+
+        <section data-seam="care" className="bg-bone-2 text-night">
+          <div className="mx-auto grid max-w-[1440px] md:grid-cols-2">
+            <div data-seam="care-photos" className="grid gap-2 md:min-h-[720px] md:grid-rows-2 md:gap-3">
+              {carePhotos.map((img, i) => (
+                <div
+                  key={img.src}
+                  className={`relative aspect-[3/2] overflow-hidden md:aspect-auto ${i === 0 ? "rounded-br-curve" : "rounded-tl-curve"}`}
+                >
+                  <Image
+                    src={img.src}
+                    alt={img.alt}
+                    fill
+                    sizes="(min-width: 768px) 50vw, 100vw"
+                    style={photoStyle(img)}
+                    className="object-cover"
+                  />
+                </div>
+              ))}
+            </div>
+            <div className="sun-room flex flex-col justify-center px-5 py-16 md:px-12 md:py-24">
+              <h2 className="font-display text-[clamp(60px,8vw,88px)] leading-[0.9] font-black uppercase">
+                Denim care
+              </h2>
+              <ol className="mt-8 divide-y divide-night/20 border-y border-night/20 md:mt-10">
+                {careSteps.map((step, i) => (
+                  <li key={step.title} className="flex items-baseline gap-5 py-5">
+                    <span aria-hidden className="w-6 font-display text-3xl leading-none font-black">
+                      {i + 1}
+                    </span>
+                    <h3 className="font-display text-3xl leading-none font-extrabold uppercase">{step.title}</h3>
+                  </li>
+                ))}
+              </ol>
+              <Link
+                href="/denim-care"
+                className="mt-8 inline-flex h-[54px] items-center self-start bg-night px-7 text-[15px] font-semibold text-bone hover:bg-black focus-visible:outline-night md:mt-10"
+              >
+                Read the care guide
+              </Link>
+            </div>
+          </div>
+        </section>
+      </div>
     </>
   );
 }

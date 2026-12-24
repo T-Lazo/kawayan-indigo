@@ -6,7 +6,7 @@ import { formatPrice, photoStyle, products } from "@/lib/products";
 export function ProductRow() {
   return (
     <section aria-label="Jeans" className="py-12 md:py-16">
-      <ul className="mx-auto grid max-w-[1440px] gap-3 px-5 md:grid-cols-2 md:gap-6 md:px-12">
+      <ul data-seam="row" className="mx-auto grid max-w-[1440px] gap-3 px-5 md:grid-cols-2 md:gap-6 md:px-12">
         {products.map((product) => (
           <li key={product.handle}>
             <Link

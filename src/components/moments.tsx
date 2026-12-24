@@ -108,7 +108,7 @@ export function Moments() {
         </h2>
 
         <figure className="mt-8 md:mt-10">
-          <div className="grid grid-cols-3 gap-1 md:gap-3">
+          <div data-seam="looks" className="grid grid-cols-3 gap-1 md:gap-3">
             {imma.map((look, i) => (
               // Taller on phones, so each look still shows from head to shoes.
               <Shot
@@ -124,7 +124,7 @@ export function Moments() {
         </figure>
 
         {/* Both figures share the same rows, so the photos match in height and the captions line up. */}
-        <div className="mt-12 grid gap-y-12 md:mt-14 md:grid-cols-3 md:gap-x-3 md:gap-y-0">
+        <div data-seam="pair" className="mt-12 grid gap-y-12 md:mt-14 md:grid-cols-3 md:gap-x-3 md:gap-y-0">
           <figure className="md:col-span-2 md:row-span-2 md:grid md:grid-rows-subgrid">
             <Shot
               moment={commonThread}
