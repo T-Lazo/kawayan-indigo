@@ -67,7 +67,10 @@ export function SiteHeader() {
               <Drawer.Popup className="flex h-full w-[min(22rem,88vw)] flex-col border-r border-rule bg-night px-6 pt-5 pb-8 outline-none [transform:translateX(var(--drawer-swipe-movement-x))] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] data-ending-style:[transform:translateX(-100%)] data-starting-style:[transform:translateX(-100%)]">
                 <div className="flex items-center justify-between">
                   <Drawer.Title className="font-label text-sm text-muted">Menu</Drawer.Title>
-                  <Drawer.Close aria-label="Close menu" className="-mr-2 inline-flex size-11 items-center justify-center">
+                  <Drawer.Close
+                    aria-label="Close menu"
+                    className="-mr-2 inline-flex size-11 items-center justify-center"
+                  >
                     <Cross1Icon width={20} height={20} />
                   </Drawer.Close>
                 </div>
@@ -92,7 +95,10 @@ export function SiteHeader() {
           <span className="logo-mark h-11 md:h-[54px]" aria-hidden />
         </Link>
 
-        <div className="flex items-center justify-end gap-5 text-[15px] font-semibold md:gap-7">
+        <div className="flex items-center justify-end gap-1 text-[15px] font-semibold md:gap-7">
+          <Link href="/shop" className="inline-flex h-11 items-center px-2 md:hidden">
+            Shop
+          </Link>
           <nav aria-label="Help" className="hidden gap-7 md:flex">
             {helpLinks.map((link) => (
               <Link key={link.href} href={link.href} className="whitespace-nowrap hover:text-white">

@@ -33,22 +33,24 @@ export async function SiteFooter() {
       <div className="mx-auto max-w-[1440px] px-5 pt-12 md:px-12 md:pt-14">
         <Newsletter />
       </div>
-      <div className="mx-auto grid max-w-[1440px] gap-12 px-5 pt-10 pb-12 md:grid-cols-[1.4fr_repeat(3,1fr)] md:px-12 md:pt-12 md:pb-14">
-        <div>
-          <p className="max-w-[30ch] text-base text-muted">
+      <div className="mx-auto grid max-w-[1440px] grid-cols-2 gap-x-6 gap-y-9 px-5 pt-9 pb-10 md:grid-cols-[1.4fr_repeat(3,1fr)] md:gap-12 md:px-12 md:pt-12 md:pb-14">
+        <div className="max-md:order-last max-md:col-span-2">
+          <p className="hidden max-w-[30ch] text-base text-muted md:block">
             Raw selvedge denim, made to order. Named after the Philippines, built for years of wear.
           </p>
           <a
             href={site.instagram}
-            className="mt-5 inline-block font-label text-[15px] font-semibold underline decoration-rule underline-offset-4 hover:decoration-bone"
+            className="inline-block font-label text-[15px] font-semibold underline md:mt-5 decoration-rule underline-offset-4 hover:decoration-bone"
           >
             Instagram
           </a>
         </div>
         {columns.map((col) => (
-          <nav key={col.title} aria-label={col.title}>
+          <nav key={col.title} aria-label={col.title} className="last-of-type:max-md:col-span-2">
             <h2 className="font-label text-sm font-semibold text-muted">{col.title}</h2>
-            <ul className="mt-4 space-y-2.5 text-base">
+            <ul
+              className={`mt-4 gap-x-6 gap-y-2.5 text-base ${col.links.length > 3 ? "grid grid-cols-2 md:grid-cols-1" : "grid"}`}
+            >
               {col.links.map((link) => (
                 <li key={link.href}>
                   <Link href={link.href} className="hover:text-white">
