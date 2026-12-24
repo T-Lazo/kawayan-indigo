@@ -30,6 +30,10 @@ type CartContextValue = {
   setQuantity: (id: string, quantity: number) => void;
   remove: (id: string) => void;
   undoRemove: () => void;
+  /** New prices by line id, when the shop's have changed. */
+  setPrices: (prices: Record<string, number>) => void;
+  /** Takes out lines that have been paid for. */
+  clear: (ids: string[]) => void;
 };
 
 const STORAGE_KEY = "ki-cart";
@@ -108,6 +112,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     [remove],
   );
 
+  const setPrices = useCallback((prices: Record<string, number>) => {
+    setLines((prev) => prev.map((l) => ({ ...l, price: prices[l.id] ?? l.price })));
+  }, []);
+
+  const clear = useCallback((ids: string[]) => {
+    setLines((prev) => prev.filter((l) => !ids.includes(l.id)));
+  }, []);
+
   const value = useMemo(
     () => ({
       lines,
@@ -120,8 +132,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       setQuantity,
       remove,
       undoRemove,
+      setPrices,
+      clear,
     }),
-    [lines, removed, open, setOpen, add, setQuantity, remove, undoRemove],
+    [lines, removed, open, setOpen, add, setQuantity, remove, undoRemove, setPrices, clear],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
