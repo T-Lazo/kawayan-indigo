@@ -87,15 +87,13 @@ export const products: Product[] = [
       fit: ["Straight cut", "Wide leg"],
     },
     card: {
-      ...photo("DSCF2657-1.jpg", 2080, 3698, "Two people walking past a brick building in Binakol"),
-      position: "35% 50%",
+      ...photo("binakol-flat.jpg", 2496, 3120, "Binakol laid flat, front"),
     },
     images: [
-      photo("DSCF2506.jpg", 2080, 3698, "Binakol worn outside a shopfront"),
       photo("DSCF4009.jpg", 2080, 3120, "Coin pocket with copper rivets and gold stitching"),
-      photo("DSCF4011.jpg", 2080, 3120, "Leather patch debossed with the carabao logo"),
-      photo("DSCF4007.jpg", 2080, 3120, "Binakol laid flat, front"),
+      photo("binakol-flat.jpg", 2496, 3120, "Binakol laid flat, front"),
       photo("DSCF4010.jpg", 2080, 3120, "Binakol laid flat, back, with the leather patch"),
+      photo("DSCF4011.jpg", 2080, 3120, "Leather patch debossed with the carabao logo"),
       photo("DSCF4012.jpg", 2080, 3120, "Open button fly showing the woven binakol pocket bags"),
       photo("DSCF4013.jpg", 2080, 3120, "Binakol inside out: woven pocket bags and selvedge seams"),
     ],

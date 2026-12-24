@@ -10,10 +10,10 @@ const hero = photo("hero-denim.jpg", 3840, 2560, "Stacked pairs of raw selvedge 
 const lookbook = [
   photo("DSCF3152.jpg", 2080, 3698, "Kawayan Indigo jeans on the street"),
   photo("DSCF2932.jpg", 2080, 2600, "Two models in wide-leg jeans leaning against a dark wall"),
-  photo("DSCF2506.jpg", 2080, 3698, "Binakol worn outside a shopfront"),
+  photo("DSCF2506.jpg", 2080, 3698, "Wide-leg jeans worn outside a shopfront"),
   photo("DSCF2915-1.jpg", 2080, 3697, "Haligi-01 from the back and the front"),
   photo("street-sitting.jpg", 1600, 900, "Close-up of wide-leg jeans on two people sitting on a stone wall"),
-  photo("DSCF2657-1.jpg", 2080, 3698, "Two people walking past a brick building in Binakol"),
+  photo("DSCF2657-1.jpg", 2080, 3698, "Two people in wide-leg jeans walking past a brick building"),
   photo("DSCF2926.jpg", 2080, 3697, "Haligi-01 worn by two models against a dark wall"),
 ];
 
