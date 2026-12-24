@@ -63,7 +63,7 @@ const marks = [
 /**
  * The home page photo. Once it has loaded, the gold mark on each pocket sews itself in, one time.
  * This is the real stitching in the photo: plain denim covers it, then clears along the thread.
- * Afterwards everything added fades away, which leaves just the photo, with a little gold on phones.
+ * Afterwards everything added fades away, which leaves just the photo.
  * Visitors who prefer reduced motion see the photo as it is.
  */
 export function HeroPhoto() {
