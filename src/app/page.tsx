@@ -6,7 +6,7 @@ import { Newsletter } from "@/components/newsletter";
 import { careSteps } from "@/lib/care";
 import { formatPrice, photo, products } from "@/lib/products";
 
-const hero = photo("DSCF2158.jpg", 3120, 2080, "Stacked pairs of raw selvedge jeans showing gold pocket stitching");
+const hero = photo("hero-denim.jpg", 3840, 2560, "Stacked pairs of raw selvedge jeans showing gold pocket stitching");
 
 const lookbook = [
   photo("DSCF3152.jpg", 2080, 3698, "Kawayan Indigo jeans on the street"),
@@ -60,6 +60,7 @@ export default function Home() {
             fill
             preload
             fetchPriority="high"
+            quality={90}
             sizes="100vw"
             className="object-cover object-[50%_40%]"
           />
