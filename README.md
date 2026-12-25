@@ -49,3 +49,7 @@ All are optional. When a contact detail is missing, the site leaves it out or po
 | `npm run build` | Create a production build |
 | `npm run start` | Serve the production build |
 | `npm run lint` | Run ESLint |
+
+## Copyright
+
+All rights reserved. The code is public to read, not to reuse. The photos, logo and brand belong to Kawayan Indigo.
