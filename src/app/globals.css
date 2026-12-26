@@ -206,6 +206,22 @@ body {
   }
 }
 
+/* The hero on its own page: the header, footer and skip link go, and only the headline sits below the mark. */
+body:has(.hero-only) > :not(main) {
+  display: none;
+}
+
+.hero-only {
+  --header-h: 24px;
+}
+
+@media (max-width: 767px) {
+  .hero-only {
+    --copy: calc((100vw - 40px) * 0.528 + 126px);
+    min-height: 0;
+  }
+}
+
 .hero-thread,
 .hero-gold,
 .hero-needle {
@@ -288,6 +304,237 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .hero-stitching {
     display: none;
+  }
+}
+
+/*
+ * The hero-only page opens in the dark. Everything here starts when the photo has loaded and the
+ * sewing begins; if that never happens, the 9s delays bring the photo and the words in anyway.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-only .hero-photo {
+    background: #080708;
+  }
+
+  .hero-only .hero-scene {
+    --rise: 0px;
+    transform-origin: calc(1720 / 3840 * 100%) calc(1166 / 2560 * 100%);
+  }
+
+  .hero-only .hero-photo[data-sewing] .hero-scene {
+    animation: teaser-pull-back 4.9s both;
+  }
+
+  /* Slower than on the home page, so the thread keeps closer to the needle. */
+  .hero-only .hero-photo[data-sewing] :is(.hero-thread, .hero-gold) {
+    animation-name: teaser-sew;
+  }
+
+  .hero-only .hero-photo[data-sewing] .hero-stitching {
+    animation-delay: 4.7s;
+  }
+
+  /* Phones sew in the middle of the screen, then move the pocket up to make room for the words. */
+  @media (max-width: 767px) {
+    .hero-only .hero-scene {
+      --rise: calc(46cqh - var(--header-h) - var(--room) / 2);
+    }
+
+    .hero-only .teaser-glow {
+      filter: blur(6px);
+    }
+  }
+
+  /* Laid out exactly like the stitching, so the light and the glow land on the thread. */
+  .teaser-stage {
+    position: absolute;
+    top: 40%;
+    left: 50%;
+    width: max(100cqw, 150cqh);
+    aspect-ratio: 3 / 2;
+    transform: translate(-50%, -40%);
+  }
+
+  @media (max-width: 767px) {
+    .teaser-stage {
+      inset: 0;
+      width: 100%;
+      transform: none;
+    }
+  }
+
+  .teaser-light,
+  .teaser-light > div,
+  .teaser-glow {
+    position: absolute;
+  }
+
+  /* Moves in steps of the photo's size. Rests on the start of the thread until the needle sets off. */
+  .teaser-light {
+    inset: 0;
+    transform: translate(37.58%, 38.48%);
+  }
+
+  /* Drawn small and scaled up, so phones have little to paint. The edges are far off screen. */
+  .teaser-light > div {
+    --size: 40cqmax;
+    top: calc(var(--size) / -2);
+    left: calc(var(--size) / -2);
+    width: var(--size);
+    height: var(--size);
+    background: radial-gradient(
+      closest-side,
+      rgb(255 196 112 / 0.26),
+      rgb(214 142 66 / 0.17) 2.5%,
+      rgb(52 32 16 / 0.24) 6%,
+      rgb(14 10 9 / 0.72) 10%,
+      rgb(8 7 8 / 0.97) 15%,
+      rgb(8 7 8) 20%
+    );
+    transform: scale(8);
+    animation: teaser-open 0.6s 9s forwards;
+    will-change: transform, opacity;
+  }
+
+  .hero-photo[data-sewing] .teaser-light > div {
+    animation: teaser-open 1.7s 3.45s cubic-bezier(0.5, 0, 0.3, 1) forwards;
+  }
+
+  /* Full darkness, which lifts to leave the pool of light. */
+  .teaser-dark {
+    position: absolute;
+    inset: 0;
+    background: #080708;
+    animation: teaser-lift 0.6s 9s forwards;
+  }
+
+  .hero-photo[data-sewing] .teaser-dark {
+    animation: teaser-lift 0.9s 0.1s ease-out forwards;
+  }
+
+  /* Covers just the mark: 800 × 600 of the photo's pixels, from 1320, 860. */
+  .teaser-glow {
+    top: calc(860 / 2560 * 100%);
+    left: calc(1320 / 3840 * 100%);
+    width: calc(800 / 3840 * 100%);
+    height: calc(600 / 2560 * 100%);
+    overflow: visible;
+    fill: none;
+    stroke: #ffb648;
+    stroke-width: 20;
+    filter: blur(3px);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0;
+  }
+
+  .hero-photo[data-sewing] .teaser-glow {
+    animation: teaser-glow 2.4s 3.3s ease-in-out both;
+  }
+
+  .teaser-shade {
+    animation: teaser-shade 0.8s 9s ease-out both;
+  }
+
+  .teaser-line > span {
+    animation: teaser-rise 0.9s calc(9s + var(--i) * 0.14s) cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .teaser-small {
+    animation: teaser-fade 0.8s calc(9.6s + var(--i) * 0.4s) ease-out both;
+  }
+
+  /* Only the sewing repeats. The words stay once they have been read. */
+  .hero-only[data-again] :is(.teaser-line > span, .teaser-small, .teaser-shade) {
+    animation: none;
+  }
+
+  .hero-only[data-again] .hero-scene {
+    --rise: 0px;
+  }
+
+  .hero-only:has([data-sewing]) .teaser-shade {
+    animation-delay: 3.7s;
+  }
+
+  .hero-only:has([data-sewing]) .teaser-line > span {
+    animation-delay: calc(4.4s + var(--i) * 0.14s);
+  }
+
+  .hero-only:has([data-sewing]) .teaser-small {
+    animation-delay: calc(5.3s + var(--i) * 0.4s);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .teaser-stage {
+    display: none;
+  }
+}
+
+/* Drifts back while the thread is sewn, then settles to show the whole pocket. */
+@keyframes teaser-pull-back {
+  from {
+    transform: translateY(var(--rise)) scale(1.28);
+    animation-timing-function: linear;
+  }
+  70% {
+    transform: translateY(var(--rise)) scale(1.2);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.1, 1);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes teaser-sew {
+  from {
+    stroke-dashoffset: 1.012;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes teaser-lift {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes teaser-open {
+  60% {
+    opacity: 0.55;
+  }
+  to {
+    transform: scale(34);
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes teaser-glow {
+  35% {
+    opacity: 1;
+  }
+}
+
+@keyframes teaser-shade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes teaser-rise {
+  from {
+    transform: translateY(105%);
+  }
+}
+
+@keyframes teaser-fade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
 }
 
