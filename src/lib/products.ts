@@ -1,6 +1,6 @@
 /**
- * Mock catalogue, mirroring the live store until the commerce backend is connected.
- * Options match the choices offered on the live product pages.
+ * The styles, with their photos and wording. Price, stock and sizes here are used as they are until
+ * Shopify is connected. After that they are only a fallback, see `catalogue.ts`.
  */
 
 import type { CSSProperties } from "react";
@@ -18,6 +18,8 @@ export type Photo = {
 
 export type Product = {
   handle: string;
+  /** The handle in Shopify, when it isn't the same as ours. */
+  shopifyHandle?: string;
   name: string;
   weight: string;
   price: number;
@@ -111,6 +113,7 @@ export const products: Product[] = [
   },
   {
     handle: "haligi-01",
+    shopifyHandle: "k1indigo",
     name: "Haligi-01",
     weight: "20oz indigo selvedge",
     price: 200,
@@ -158,7 +161,8 @@ export const products: Product[] = [
   },
 ];
 
-export const getProduct = (handle: string) => products.find((p) => p.handle === handle);
-
+/** Cents show only when there are some: €149, but €149.50. */
 export const formatPrice = (euros: number) =>
-  new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(euros);
+  new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", trailingZeroDisplay: "stripIfInteger" }).format(
+    euros,
+  );

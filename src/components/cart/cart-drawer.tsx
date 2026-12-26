@@ -5,10 +5,13 @@ import { Cross1Icon, MinusIcon, PlusIcon } from "@radix-ui/react-icons";
 import Link from "next/link";
 import { useRef } from "react";
 import { type CartLine, useCart } from "@/components/cart/cart-context";
+import { useCheckout } from "@/components/cart/use-checkout";
 import { formatPrice } from "@/lib/products";
 
-export function CartDrawer() {
+/** `checkoutOpen` is off until the shop has somewhere to send orders. */
+export function CartDrawer({ checkoutOpen }: { checkoutOpen: boolean }) {
   const { lines, removed, subtotal, open, setOpen, setQuantity, remove, undoRemove } = useCart();
+  const { busy, error, checkOut } = useCheckout(checkoutOpen);
   /** The line just put back, so keyboard focus can return to it. */
   const restored = useRef<string | null>(null);
 
@@ -123,14 +126,20 @@ export function CartDrawer() {
                     <span className="font-display text-3xl font-extrabold">{formatPrice(subtotal)}</span>
                   </div>
                   <p className="mt-1 font-label text-sm text-muted">Shipping is worked out at checkout.</p>
+                  <p role="alert" className="font-label text-[15px] font-semibold text-[#e8b4a0] not-empty:mt-4">
+                    {error}
+                  </p>
                   <button
                     type="button"
-                    disabled
-                    className="mt-5 h-[54px] w-full border-[1.5px] border-bone bg-bone text-[15px] font-semibold text-night disabled:cursor-not-allowed disabled:opacity-60"
+                    disabled={!checkoutOpen || busy}
+                    onClick={checkOut}
+                    className="press mt-5 h-[54px] w-full border-[1.5px] border-bone bg-bone text-[15px] font-semibold text-night enabled:hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    Checkout
+                    {busy ? "Opening checkout…" : "Checkout"}
                   </button>
-                  <p className="mt-2 text-center font-label text-sm text-muted">Checkout isn&apos;t connected yet.</p>
+                  {!checkoutOpen && (
+                    <p className="mt-2 text-center font-label text-sm text-muted">Checkout isn&apos;t connected yet.</p>
+                  )}
                 </div>
               </>
             )}

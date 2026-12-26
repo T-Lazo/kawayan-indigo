@@ -4,6 +4,7 @@ import { CartProvider } from "@/components/cart/cart-context";
 import { CartDrawer } from "@/components/cart/cart-drawer";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { provider } from "@/lib/checkout/config";
 import { site } from "@/lib/site";
 import "./globals.css";
 
@@ -51,7 +52,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {children}
           </main>
           <SiteFooter />
-          <CartDrawer />
+          <CartDrawer checkoutOpen={provider !== null} />
         </CartProvider>
       </body>
     </html>

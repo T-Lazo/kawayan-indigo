@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import { ProductCard } from "@/components/product/product-card";
-import { products } from "@/lib/products";
+import { getProducts } from "@/lib/catalogue";
 
 export const metadata: Metadata = {
   title: "Shop",
   description: "Raw selvedge jeans, made to order in your size.",
 };
 
-export default function ShopPage() {
+export default async function ShopPage() {
+  const products = await getProducts();
+
   return (
     <div className="mx-auto max-w-[1440px] px-5 pt-6 pb-16 md:px-12 md:pt-8 min-[68.75rem]:grid min-[68.75rem]:grid-cols-[auto_1fr] min-[68.75rem]:gap-14">
       <div className="flex items-end justify-between gap-6 min-[68.75rem]:block">

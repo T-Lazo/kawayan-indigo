@@ -7,7 +7,8 @@ import { Moments } from "@/components/moments";
 import { ProductRow } from "@/components/product/product-row";
 import { Seam } from "@/components/seam";
 import { careSteps } from "@/lib/care";
-import { formatPrice, photo, photoStyle, products } from "@/lib/products";
+import { getProducts } from "@/lib/catalogue";
+import { formatPrice, photo, photoStyle } from "@/lib/products";
 
 const lookbook = [
   photo("DSCF3152.jpg", 2080, 3698, "Kawayan Indigo jeans on the street"),
@@ -45,7 +46,8 @@ const carePhotos = [
   },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const products = await getProducts();
   const bannerItems = [
     "All jeans are made to order",
     "2–4 weeks to make",
@@ -110,7 +112,7 @@ export default function Home() {
         <Seam />
         <Lookbook photos={lookbook} />
 
-        <ProductRow />
+        <ProductRow products={products} />
 
         <section data-seam="how" className="bg-bone-2 py-12 text-night md:py-24">
           <div className="mx-auto max-w-[1440px] px-5 md:px-12">

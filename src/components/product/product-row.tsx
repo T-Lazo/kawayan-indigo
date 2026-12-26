@@ -1,9 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { formatPrice, photoStyle, products } from "@/lib/products";
+import { formatPrice, photoStyle, type Product } from "@/lib/products";
 
 /** Every style in one small row, with its price, for the home page. */
-export function ProductRow() {
+export function ProductRow({ products }: { products: Product[] }) {
   return (
     <section aria-label="Jeans" className="py-12 md:py-16">
       <ul data-seam="row" className="mx-auto grid max-w-[1440px] gap-3 px-5 md:grid-cols-2 md:gap-6 md:px-12">

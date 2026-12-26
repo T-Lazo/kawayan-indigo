@@ -5,7 +5,8 @@ import { notFound } from "next/navigation";
 import { BuyBox } from "@/components/product/buy-box";
 import { Gallery } from "@/components/product/gallery";
 import { ProductCard } from "@/components/product/product-card";
-import { formatPrice, getProduct, products } from "@/lib/products";
+import { getProducts } from "@/lib/catalogue";
+import { formatPrice, products } from "@/lib/products";
 import { site } from "@/lib/site";
 
 export function generateStaticParams() {
@@ -13,7 +14,8 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: PageProps<"/products/[handle]">): Promise<Metadata> {
-  const product = getProduct((await params).handle);
+  const { handle } = await params;
+  const product = (await getProducts()).find((p) => p.handle === handle);
   if (!product) return {};
   const [lead] = product.images;
   return {
@@ -47,10 +49,12 @@ function ProductSkeleton() {
 }
 
 async function ProductView({ params }: { params: PageProps<"/products/[handle]">["params"] }) {
-  const product = getProduct((await params).handle);
+  const { handle } = await params;
+  const all = await getProducts();
+  const product = all.find((p) => p.handle === handle);
   if (!product) notFound();
 
-  const others = products.filter((p) => p.handle !== product.handle);
+  const others = all.filter((p) => p.handle !== product.handle);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
