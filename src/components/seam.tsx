@@ -7,6 +7,10 @@ const STITCH = 14;
 const GAP = 8;
 /** How far down the screen the needle works while the page scrolls. */
 const NEEDLE_AT = 0.68;
+/** Where it works by the end of the seam: lower, so the sun comes out as soon as there is room to see it. */
+const NEEDLE_AT_END = 0.98;
+/** How much scrolling the needle takes to move down there, in screen heights. */
+const LOWERING = 1.5;
 /** Scroll distance used to even out the needle's speed through loops and sideways runs. */
 const SMOOTHING = 260;
 
@@ -252,7 +256,11 @@ export function Seam() {
       if (still.matches) return total;
       // Very tall screens reach the end of the page before the needle would get to the sun.
       if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) return total;
-      const y = window.innerHeight * NEEDLE_AT - root.getBoundingClientRect().top;
+      const top = -root.getBoundingClientRect().top;
+      const end = (table.length - 1) * 10 - window.innerHeight * NEEDLE_AT_END;
+      const near = clamp(1 - (end - top) / (window.innerHeight * LOWERING));
+      const lowered = near * near * (3 - 2 * near);
+      const y = top + window.innerHeight * (NEEDLE_AT + (NEEDLE_AT_END - NEEDLE_AT) * lowered);
       const i = Math.max(0, Math.min(table.length - 1, y / 10));
       const low = table[Math.floor(i)];
       return low + (table[Math.ceil(i)] - low) * (i % 1);
