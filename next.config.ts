@@ -33,7 +33,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/:path*",
-        has: [{ type: "host", value: ".*\\.vercel\\.app" }],
+        has: [{ type: "host", value: ".*\\.(vercel|netlify)\\.app" }],
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
     ];

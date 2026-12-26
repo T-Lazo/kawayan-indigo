@@ -23,7 +23,10 @@ export async function POST(request: Request) {
     const result =
       provider === "shopify"
         ? await createShopifyCheckout(order, {
-            buyerIp: request.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? null,
+            buyerIp:
+              request.headers.get("x-nf-client-connection-ip") ??
+              request.headers.get("x-forwarded-for")?.split(",")[0].trim() ??
+              null,
             host: request.headers.get("host") ?? host,
           })
         : await createStripeCheckout(order, origin);
