@@ -3,6 +3,7 @@
 import { Field } from "@base-ui/react/field";
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
+import Link from "next/link";
 import { useId, useState } from "react";
 import { useCart } from "@/components/cart/cart-context";
 import { SizeGuide } from "@/components/product/size-guide";
@@ -96,12 +97,15 @@ export function BuyBox({ product }: { product: Product }) {
       </p>
 
       {available ? (
-        <button
-          type="submit"
-          className="press mt-1 h-[58px] w-full border-[1.5px] border-bone bg-bone text-base font-semibold text-night hover:bg-white"
-        >
-          Add to bag · {formatPrice(product.price)}
-        </button>
+        <>
+          <button
+            type="submit"
+            className="press mt-1 h-[58px] w-full border-[1.5px] border-bone bg-bone text-base font-semibold text-night hover:bg-white"
+          >
+            Add to bag · {formatPrice(product.price)}
+          </button>
+          <OrderTerms />
+        </>
       ) : (
         <>
           <button
@@ -121,6 +125,27 @@ export function BuyBox({ product }: { product: Product }) {
         </>
       )}
     </form>
+  );
+}
+
+/** What to know before ordering, taken from the store policies. Update it together with `faq.ts`. */
+function OrderTerms() {
+  return (
+    <ul className="mt-5 space-y-1.5 font-label text-[15px] leading-snug text-muted">
+      <li>
+        <span className="font-semibold text-bone">Made for you in 2–4 weeks</span>, then 1–3 working days to arrive.
+      </li>
+      <li>Ships within Ireland only.</li>
+      <li>
+        Cancel within 24 hours if work hasn&apos;t started. No returns after that, unless there&apos;s a defect.{" "}
+        <Link
+          href="/policies/refund-policy"
+          className="whitespace-nowrap text-bone underline decoration-rule underline-offset-4 hover:decoration-bone"
+        >
+          Refund policy
+        </Link>
+      </li>
+    </ul>
   );
 }
 
