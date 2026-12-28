@@ -57,6 +57,27 @@ Gift cards, products whose type isn't jeans, and products without a photo or pri
 
 Binakol and Haligi-01 are written in `src/lib/products.ts`. A website field that is filled in replaces the written one. Their name, description and photos only come from Shopify once "Use Shopify's photos and description" is on, so copy the right ones into Shopify first.
 
+### Changing the texts in Shopify
+
+Tags, website fields, website texts and common questions can only be read with `SHOPIFY_STOREFRONT_TOKEN`. Without it the site still works, says what is written in the code, and lists up to 40 pairs with 12 photos each.
+
+To add the boxes to a store, once:
+
+1. Make an app for the store in Shopify's Dev Dashboard with the scopes `write_products`, `write_metaobject_definitions` and `write_metaobjects`, and install it.
+2. Set `SHOPIFY_CLIENT_ID` and `SHOPIFY_CLIENT_SECRET` in the terminal, never in a file. They only work when the app and the store belong to the same Shopify organization. Otherwise use a `SHOPIFY_ADMIN_TOKEN`.
+3. Run `npm run setup:shopify -- <store>.myshopify.com --with-texts`. This fills the new boxes with what the site says today. Leave out `--with-texts` to start with empty ones.
+
+It can be run again. It adds what is missing and leaves everything that was typed as it is.
+
+The store's owner needs two bookmarks:
+
+| Bookmark | Where | What it changes |
+|---|---|---|
+| Products | `admin.shopify.com/store/<store>/products` | Pairs, photos, prices, sizes and what a name means |
+| Website texts | `admin.shopify.com/store/<store>/content`, then Website texts | Headline, intro, moving banner, How it's done, About and the lines under Add to bag. Common questions are in the list beside it |
+
+An empty box shows the text in `src/lib/written-texts.ts`. Once there is one common question in Shopify, only the ones there are shown. Texts are plain, so formatting and code show up as typed.
+
 ## Getting started
 
 ```bash
@@ -91,6 +112,7 @@ All are optional. When a contact detail is missing, the site leaves it out or po
 | `npm run start` | Serve the production build |
 | `npm run lint` | Run ESLint |
 | `npm run check:live -- <address>` | Check a running copy: pages, old links and checkout |
+| `npm run setup:shopify -- <store>` | Add the boxes for the website's texts to a Shopify store |
 
 ## Copyright
 
