@@ -17,6 +17,8 @@ export function ProductCard({
   className?: string;
 }) {
   const { card } = product;
+  const language = product.meaning?.language;
+  const line = product.meaning?.gloss ?? product.weight;
 
   return (
     <Link href={`/products/${product.handle}`} prefetch className={`group block ${className}`}>
@@ -42,10 +44,10 @@ export function ProductCard({
         </span>
       </div>
       <div className="flex items-start justify-between gap-6 pt-4">
-        <div>
+        <div className="min-w-0">
           <h2 className="font-display text-5xl leading-[0.95] font-extrabold uppercase">{product.name}</h2>
-          <p className="mt-1.5 font-label text-sm font-semibold text-thread">{product.meaning.language}</p>
-          <p className="mt-0.5 text-base leading-snug">{product.meaning.gloss}</p>
+          {language && <p className="mt-1.5 font-label text-sm font-semibold text-thread">{language}</p>}
+          {line && <p className={`text-base leading-snug ${language ? "mt-0.5" : "mt-1.5"}`}>{line}</p>}
         </div>
         <p className="font-display text-4xl leading-[1.2] font-extrabold">{formatPrice(product.price)}</p>
       </div>

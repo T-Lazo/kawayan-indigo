@@ -48,6 +48,7 @@ const carePhotos = [
 
 export default async function Home() {
   const products = await getProducts();
+  const newest = products.slice(0, 4);
   const bannerItems = [
     "All jeans are made to order",
     "2–4 weeks to make",
@@ -55,7 +56,7 @@ export default async function Home() {
     "Shown at Common Thread, Dublin Independent Fashion Week 2026",
     "Three looks at IMMA, autumn 2025",
     "Sold-out show, Dublin Independent Fashion Week 2025",
-    ...products.map((p) => `${p.name} ${p.weight} · ${p.available ? formatPrice(p.price) : "sold out"}`),
+    ...newest.map((p) => `${[p.name, p.weight].filter(Boolean).join(" ")} · ${p.available ? formatPrice(p.price) : "sold out"}`),
   ];
 
   return (
@@ -112,7 +113,7 @@ export default async function Home() {
         <Seam />
         <Lookbook photos={lookbook} />
 
-        <ProductRow products={products} />
+        <ProductRow products={newest} />
 
         <section data-seam="how" className="bg-bone-2 py-12 text-night md:py-24">
           <div className="mx-auto max-w-[1440px] px-5 md:px-12">

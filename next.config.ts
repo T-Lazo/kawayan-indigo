@@ -26,7 +26,11 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // The hero and the About photos use 90 to keep fine detail crisp, and the hero uses 60 on phones
   // to load quickly. Every other photo uses 75.
-  images: { qualities: [60, 75, 90] },
+  images: {
+    qualities: [60, 75, 90],
+    // Photos of styles that exist only in Shopify.
+    remotePatterns: provider === "shopify" ? [{ protocol: "https", hostname: "cdn.shopify.com", pathname: "/s/files/**" }] : [],
+  },
   // Test deployments stay out of search results. The live domain is unaffected.
   async headers() {
     return [

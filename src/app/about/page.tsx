@@ -3,7 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { PageHeading } from "@/components/page-heading";
 import { milestones } from "@/lib/milestones";
-import { photo, products } from "@/lib/products";
+import { getProducts } from "@/lib/catalogue";
+import { photo } from "@/lib/products";
 
 export const metadata: Metadata = {
   title: "About",
@@ -23,7 +24,10 @@ const workshop = [
   photo("selvedge-roll.jpg", 3200, 2134, "Roll of raw indigo denim showing the selvedge edge"),
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const products = await getProducts();
+  const named = products.filter((p) => p.meaning?.definition ?? p.meaning?.gloss);
+
   return (
     <>
       <div className="mx-auto max-w-[1440px] px-5 pt-12 pb-20 md:px-12 md:pt-16 md:pb-28">
@@ -63,7 +67,7 @@ export default function AboutPage() {
                 Each style is named after something from the Philippines.
               </p>
               <dl className="mt-6 divide-y divide-rule border-y border-rule">
-                {products.map((p) => (
+                {named.map((p) => (
                   <div key={p.handle} className="py-5">
                     <dt>
                       <Link
@@ -72,9 +76,13 @@ export default function AboutPage() {
                       >
                         {p.name}
                       </Link>
-                      <span className="ml-3 font-label text-sm font-semibold text-thread">{p.meaning.language}</span>
+                      {p.meaning?.language && (
+                        <span className="ml-3 font-label text-sm font-semibold text-thread">{p.meaning.language}</span>
+                      )}
                     </dt>
-                    <dd className="mt-2 text-base leading-relaxed text-[#ddd8c8]">{p.meaning.definition}</dd>
+                    <dd className="mt-2 text-base leading-relaxed text-[#ddd8c8]">
+                      {p.meaning?.definition ?? p.meaning?.gloss}
+                    </dd>
                   </div>
                 ))}
               </dl>

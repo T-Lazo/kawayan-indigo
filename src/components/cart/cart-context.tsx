@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import type { Photo } from "@/lib/products";
 
 export type CartLine = {
   id: string;
@@ -11,6 +12,8 @@ export type CartLine = {
   inseam: number;
   fit: string;
   tag?: string;
+  /** Missing in bags saved before lines had one. */
+  photo?: Photo;
   quantity: number;
 };
 

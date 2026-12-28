@@ -1,6 +1,7 @@
 /**
- * The styles, with their photos and wording. Price, stock and sizes here are used as they are until
- * Shopify is connected. After that they are only a fallback, see `catalogue.ts`.
+ * The styles we wrote up ourselves, with their photos and wording. They are used as they are until
+ * Shopify is connected. After that anything filled in there comes first, and styles that exist only in
+ * Shopify are added to these, see `catalogue.ts`.
  */
 
 import type { CSSProperties } from "react";
@@ -21,24 +22,27 @@ export type Product = {
   /** The handle in Shopify, when it isn't the same as ours. */
   shopifyHandle?: string;
   name: string;
-  weight: string;
+  /** The denim in a few words, such as "15oz Japanese selvedge". */
+  weight?: string;
   price: number;
   available: boolean;
-  meaning: { language: string; gloss: string; definition: string };
+  /** What the name means: its language, a short version for the shop page and a full one. */
+  meaning?: { language?: string; gloss?: string; definition?: string };
   description: string[];
   /** The maker's own words about this style, and the post they come from. */
-  quote?: { text: string; href: string };
+  quote?: { text: string; href?: string };
   options: {
     waist: number[];
     inseam: number[];
+    /** Empty when there is no choice of fit to show. */
     fit: string[];
     /** Set only on styles that offer a custom stamped tag. */
     tagMaxLength?: number;
   };
   /** What the size guide says about this style. */
-  sizing: {
+  sizing?: {
     fit: string[];
-    shrinkage: string;
+    shrinkage?: string;
     /** What the people in the photos wear, from the original listing. */
     models?: string[];
   };

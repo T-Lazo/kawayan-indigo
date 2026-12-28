@@ -69,16 +69,17 @@ export function CartDrawer({ checkoutOpen }: { checkoutOpen: boolean }) {
                         </li>
                       ) : (
                         <li key={line.id} className="flex gap-4 py-6 max-[359px]:gap-3">
-                          <LinePhoto handle={line.handle} />
+                          <LinePhoto line={line} />
                           <div className="min-w-0 flex-1">
                             <div className="flex items-start justify-between gap-4">
-                              <p className="font-display text-2xl leading-none font-extrabold uppercase">{line.name}</p>
+                              <p className="min-w-0 font-display text-2xl leading-none font-extrabold uppercase">{line.name}</p>
                               <p className="font-display text-2xl leading-none font-extrabold">
                                 {formatPrice(line.price * line.quantity)}
                               </p>
                             </div>
                             <p className="mt-2 font-label text-[15px] text-muted">
-                              Waist {line.waist} · Inseam {line.inseam} · {line.fit}
+                              Waist {line.waist} · Inseam {line.inseam}
+                              {line.fit && ` · ${line.fit}`}
                             </p>
                             {line.tag && (
                               <p className="font-label text-[15px] text-muted">
@@ -181,8 +182,8 @@ export function CartDrawer({ checkoutOpen }: { checkoutOpen: boolean }) {
 }
 
 /** The shop photo of the jeans. The name beside it already says which pair it is, so it has no alt text. */
-function LinePhoto({ handle }: { handle: string }) {
-  const card = products.find((p) => p.handle === handle)?.card;
+function LinePhoto({ line }: { line: CartLine }) {
+  const card = line.photo ?? products.find((p) => p.handle === line.handle)?.card;
   if (!card) return null;
   return (
     <div className="relative h-[110px] w-[88px] shrink-0 overflow-hidden bg-night-2 max-[359px]:h-20 max-[359px]:w-16">

@@ -21,12 +21,12 @@ export function BuyBox({ product }: { product: Product }) {
   const [inseam, setInseam] = useState<number | null>(
     available && options.inseam.length === 1 ? options.inseam[0] : null,
   );
-  const [fit, setFit] = useState<string | null>(available ? options.fit[0] : null);
+  const [fit, setFit] = useState<string | null>(available ? (options.fit[0] ?? null) : null);
   const [tag, setTag] = useState("");
   const [tried, setTried] = useState(false);
 
   const cleanTag = tag.trim().toUpperCase();
-  const missing = [!waist && "a waist size", !inseam && "an inseam", !fit && "a fit", options.tagMaxLength && !cleanTag && "the name for your tag"].filter(
+  const missing = [!waist && "a waist size", !inseam && "an inseam", options.fit.length > 0 && !fit && "a fit", options.tagMaxLength && !cleanTag && "the name for your tag"].filter(
     Boolean,
   );
   // Only nag after a submit attempt, then update live as each choice is made.
@@ -41,7 +41,7 @@ export function BuyBox({ product }: { product: Product }) {
     }
     setTried(false);
     add(
-      { handle: product.handle, name: product.name, price: product.price, waist: waist!, inseam: inseam!, fit: fit!, ...(options.tagMaxLength && { tag: cleanTag }) },
+      { handle: product.handle, name: product.name, price: product.price, waist: waist!, inseam: inseam!, fit: fit ?? "", photo: product.card, ...(options.tagMaxLength && { tag: cleanTag }) },
       e.currentTarget.querySelector("[type=submit]")!.getBoundingClientRect(),
     );
   }
@@ -65,7 +65,9 @@ export function BuyBox({ product }: { product: Product }) {
         onChange={setInseam}
         disabled={!available}
       />
-      <OptionGroup label="Fit" values={options.fit} value={fit} onChange={setFit} disabled={!available} />
+      {options.fit.length > 0 && (
+        <OptionGroup label="Fit" values={options.fit} value={fit} onChange={setFit} disabled={!available} />
+      )}
 
       {options.tagMaxLength && (
         <Field.Root disabled={!available} className="mt-7">

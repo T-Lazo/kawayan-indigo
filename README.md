@@ -33,13 +33,29 @@ Old store addresses redirect to their new pages in `next.config.ts`.
 
 With Shopify:
 
-- Each style is matched to a product by its handle, or by `shopifyHandle` when the two differ.
+- Every pair published in Shopify is on the site, newest first. Adding, changing or unpublishing one there shows up within a few minutes, without a deployment. The footer can take about 15 minutes.
+- Styles in `src/lib/products.ts` keep the name, description and photos written there, and take price, stock and sizes from Shopify. They are matched by handle, or by `shopifyHandle` when the two differ. Every other style is built from its Shopify product.
 - Prices and stock refresh about once a minute, and are checked again when someone checks out.
 - Waist, inseam, style and tag name are added to the order as notes. If a product has them as options in Shopify, those are used instead, along with their own stock and prices.
 - Discount codes are typed in at checkout. Shareable links such as `/discount/SUMMER?redirect=/shop` add the code for the customer.
 - Checkout opens on the store's primary domain. Before this site moves to that domain, make a subdomain such as `checkout.` the primary one in Shopify.
 
 After any change to these settings, run `npm run check:live -- <address>`.
+
+### Adding a pair in Shopify
+
+A title, a price and at least one photo are enough. The first photo is used on the shop and home pages, and each line of the description becomes a line under "Details".
+
+| To set | In Shopify | Otherwise |
+|---|---|---|
+| Waist and inseam sizes | Options named `Waist` and `Inseam`, or tags such as `Waist: 32` | 30 to 38 and 28 to 32 |
+| Fit | An option named `Style`, or tags such as `Fit: Wide leg` | No choice of fit |
+| A name for the leather tag | The tag `Name tag` | Not asked for |
+| What the name means, the denim, how it fits, shrinkage, what the models wear, a quote | The website fields at the bottom of the product | Left out |
+
+Gift cards, products whose type isn't jeans, and products without a photo or price stay off the site. So do products with other options, such as a colour. The server log says why.
+
+Binakol and Haligi-01 are written in `src/lib/products.ts`. A website field that is filled in replaces the written one. Their name, description and photos only come from Shopify once "Use Shopify's photos and description" is on, so copy the right ones into Shopify first.
 
 ## Getting started
 

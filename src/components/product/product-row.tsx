@@ -2,13 +2,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { formatPrice, photoStyle, type Product } from "@/lib/products";
 
-/** Every style in one small row, with its price, for the home page. */
+/** Too long for the narrow cards on tablets at the usual size. */
+const hasLongWord = (name: string) => name.split(/[\s-]/).some((word) => word.length > 7);
+
+/** The styles in small cards, with their prices, for the home page. */
 export function ProductRow({ products }: { products: Product[] }) {
   return (
     <section aria-label="Jeans" className="py-12 md:py-16">
       <ul data-seam="row" className="mx-auto grid max-w-[1440px] gap-3 px-5 md:grid-cols-2 md:gap-6 md:px-12">
         {products.map((product) => (
-          <li key={product.handle}>
+          <li key={product.handle} className="min-w-0">
             <Link
               href={`/products/${product.handle}`}
               className="group flex h-full items-center gap-5 border border-rule pr-5 hover:border-bone md:gap-8 md:pr-8"
@@ -24,11 +27,17 @@ export function ProductRow({ products }: { products: Product[] }) {
                 />
               </div>
               <div className="flex min-w-0 flex-1 flex-wrap items-end justify-between gap-x-6 gap-y-3">
-                <div>
-                  <h2 className="font-display text-4xl leading-[0.95] font-extrabold uppercase lg:text-5xl">
+                <div className={hasLongWord(product.name) ? "max-w-full" : ""}>
+                  <h2
+                    className={`font-display text-4xl leading-[0.95] font-extrabold uppercase lg:text-5xl ${
+                      hasLongWord(product.name) ? "md:max-lg:text-2xl" : ""
+                    }`}
+                  >
                     {product.name}
                   </h2>
-                  <p className="mt-2 font-label text-[15px] leading-snug text-muted">{product.weight}</p>
+                  {product.weight && (
+                    <p className="mt-2 font-label text-[15px] leading-snug text-muted">{product.weight}</p>
+                  )}
                 </div>
                 <div className="flex items-baseline gap-4 md:block md:text-right">
                   <p className="font-display text-3xl leading-none font-extrabold lg:text-4xl">
