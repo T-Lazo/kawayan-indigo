@@ -826,3 +826,55 @@ body:has(.hero-only) > :not(main) {
     animation: none !important;
   }
 }
+
+/*
+ * The bamboo under the shop title, raised from the page like the leather patch. It grows by whole lengths of
+ * cane as the list gets longer: 104, 144, 136 from the ground up, so it always stops at a ring. The bare
+ * length above that takes up the rest, so the tip always sits just under the title.
+ */
+.bamboo {
+  display: none;
+}
+
+@media (min-width: 68.75rem) {
+  .bamboo {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    width: 184px;
+    min-height: 340px;
+    margin: 24px 0 0;
+    container-type: size;
+    filter: drop-shadow(-1px -1px 0 rgb(255 255 255 / 0.3)) drop-shadow(1px 2px 1.5px rgb(0 0 0 / 0.95));
+  }
+
+  .bamboo-tip {
+    height: 168px;
+    background: url("/bamboo-tip.svg") no-repeat;
+  }
+
+  .bamboo-top {
+    flex: 1;
+    background: url("/bamboo-top.svg") 0 0 / 100% 100%;
+  }
+
+  .bamboo-cane {
+    --room: 100cqh - 340px;
+    /* 3px more shows the whole of the highest ring. */
+    height: calc(
+      3px +
+        max(
+          0px,
+          round(down, var(--room), 384px),
+          round(down, var(--room) - 104px, 384px) + 104px,
+          round(down, var(--room) - 248px, 384px) + 248px
+        )
+    );
+    background: url("/bamboo.svg") 0 100% repeat-y;
+  }
+
+  .bamboo-foot {
+    height: 136px;
+    background: url("/bamboo-carabao.svg") no-repeat;
+  }
+}

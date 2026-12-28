@@ -14,13 +14,19 @@ export default async function ShopPage() {
 
   return (
     <div className="mx-auto max-w-[1440px] px-5 pt-6 pb-16 md:px-12 md:pt-8 min-[68.75rem]:grid min-[68.75rem]:grid-cols-[auto_1fr] min-[68.75rem]:gap-14">
-      <div className="flex items-end justify-between gap-6 min-[68.75rem]:block">
+      <div className="flex items-end justify-between gap-6 min-[68.75rem]:flex-col min-[68.75rem]:items-start min-[68.75rem]:justify-start min-[68.75rem]:gap-0">
         <h1 className="font-display text-6xl leading-[0.88] font-black uppercase md:text-7xl min-[68.75rem]:text-8xl">
           Shop
         </h1>
         <p className="font-label text-[15px] text-muted min-[68.75rem]:mt-4">
           {products.length === 1 ? "1 style" : `${products.length} styles`}, made to order
         </p>
+        <div aria-hidden className="bamboo">
+          <div className="bamboo-tip" />
+          <div className="bamboo-top" />
+          <div className="bamboo-cane" />
+          <div className="bamboo-foot" />
+        </div>
       </div>
       {products.length === 0 && (
         <p className="mt-6 text-xl md:mt-8">Nothing is for sale right now. New jeans will show up here.</p>
