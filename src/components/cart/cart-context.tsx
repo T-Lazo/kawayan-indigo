@@ -25,8 +25,10 @@ type CartContextValue = {
   subtotal: number;
   removed: Removed | null;
   open: boolean;
+  /** Where the button was that just added something, while the bag it opened is up. */
+  addedFrom: DOMRect | null;
   setOpen: (open: boolean) => void;
-  add: (line: NewLine) => void;
+  add: (line: NewLine, from: DOMRect) => void;
   setQuantity: (id: string, quantity: number) => void;
   remove: (id: string) => void;
   undoRemove: () => void;
@@ -47,6 +49,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [loaded, setLoaded] = useState(false);
   const [removed, setRemoved] = useState<Removed | null>(null);
   const [open, setOpenState] = useState(false);
+  const [addedFrom, setAddedFrom] = useState<DOMRect | null>(null);
 
   // Read after mount so the server and first client render agree.
   useEffect(() => {
@@ -71,12 +74,15 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   // Undo lasts until the bag is opened again, so it stays put while the bag slides shut.
   const setOpen = useCallback((next: boolean) => {
-    if (next) setRemoved(null);
+    if (next) {
+      setRemoved(null);
+      setAddedFrom(null);
+    }
     setOpenState(next);
   }, []);
 
   const add = useCallback(
-    (line: NewLine) => {
+    (line: NewLine, from: DOMRect) => {
       const id = lineId(line);
       setLines((prev) => {
         const existing = prev.find((l) => l.id === id);
@@ -84,6 +90,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         return [...prev, { ...line, id, quantity: 1 }];
       });
       setOpen(true);
+      setAddedFrom(from);
     },
     [setOpen],
   );
@@ -93,6 +100,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       const index = lines.findIndex((l) => l.id === id);
       if (index < 0) return;
       setRemoved({ line: lines[index], index });
+      setAddedFrom(null);
       setLines(lines.filter((l) => l.id !== id));
     },
     [lines],
@@ -127,6 +135,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       subtotal: lines.reduce((n, l) => n + l.price * l.quantity, 0),
       removed,
       open,
+      addedFrom,
       setOpen,
       add,
       setQuantity,
@@ -135,7 +144,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       setPrices,
       clear,
     }),
-    [lines, removed, open, setOpen, add, setQuantity, remove, undoRemove, setPrices, clear],
+    [lines, removed, open, addedFrom, setOpen, add, setQuantity, remove, undoRemove, setPrices, clear],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

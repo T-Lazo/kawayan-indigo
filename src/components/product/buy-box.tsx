@@ -39,7 +39,10 @@ export function BuyBox({ product }: { product: Product }) {
       return;
     }
     setTried(false);
-    add({ handle: product.handle, name: product.name, price: product.price, waist: waist!, inseam: inseam!, fit: fit!, ...(options.tagMaxLength && { tag: cleanTag }) });
+    add(
+      { handle: product.handle, name: product.name, price: product.price, waist: waist!, inseam: inseam!, fit: fit!, ...(options.tagMaxLength && { tag: cleanTag }) },
+      e.currentTarget.querySelector("[type=submit]")!.getBoundingClientRect(),
+    );
   }
 
   return (

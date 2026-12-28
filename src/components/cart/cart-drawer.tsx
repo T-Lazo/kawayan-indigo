@@ -5,13 +5,14 @@ import { Cross1Icon, MinusIcon, PlusIcon } from "@radix-ui/react-icons";
 import Link from "next/link";
 import { useRef } from "react";
 import { type CartLine, useCart } from "@/components/cart/cart-context";
+import { ParcelPile } from "@/components/cart/parcel-pile";
 import { useCheckout } from "@/components/cart/use-checkout";
 import { ParcelIcon } from "@/components/icons";
 import { formatPrice } from "@/lib/products";
 
 /** `checkoutOpen` is off until the shop has somewhere to send orders. */
 export function CartDrawer({ checkoutOpen }: { checkoutOpen: boolean }) {
-  const { lines, removed, subtotal, open, setOpen, setQuantity, remove, undoRemove } = useCart();
+  const { lines, removed, subtotal, open, addedFrom, setOpen, setQuantity, remove, undoRemove } = useCart();
   const { busy, error, checkOut } = useCheckout(checkoutOpen);
   /** The line just put back, so keyboard focus can return to it. */
   const restored = useRef<string | null>(null);
@@ -58,69 +59,82 @@ export function CartDrawer({ checkoutOpen }: { checkoutOpen: boolean }) {
                 <Drawer.Description className="sr-only">
                   {lines.length} {lines.length === 1 ? "item" : "items"} in your bag
                 </Drawer.Description>
-                <ul className="flex-1 divide-y divide-rule overflow-y-auto overscroll-contain px-6">
-                  {rows.map((line) =>
-                    line === null ? (
-                      <li key="removed">
-                        <UndoRow name={removed!.line.name} onUndo={undo} />
-                      </li>
-                    ) : (
-                      <li key={line.id} className="py-6">
-                        <div className="flex items-start justify-between gap-4">
-                          <div>
-                            <p className="font-display text-2xl leading-none font-extrabold uppercase">{line.name}</p>
-                            <p className="mt-2 font-label text-[15px] text-muted">
-                              Waist {line.waist} · Inseam {line.inseam} · {line.fit}
-                            </p>
-                            {line.tag && (
-                              <p className="font-label text-[15px] text-muted">
-                                Leather tag: <span className="text-bone">{line.tag}</span>
+                <div className="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain px-6">
+                  <ul className="divide-y divide-rule">
+                    {rows.map((line) =>
+                      line === null ? (
+                        <li key="removed">
+                          <UndoRow name={removed!.line.name} onUndo={undo} />
+                        </li>
+                      ) : (
+                        <li key={line.id} className="py-6">
+                          <div className="flex items-start justify-between gap-4">
+                            <div>
+                              <p className="font-display text-2xl leading-none font-extrabold uppercase">{line.name}</p>
+                              <p className="mt-2 font-label text-[15px] text-muted">
+                                Waist {line.waist} · Inseam {line.inseam} · {line.fit}
                               </p>
-                            )}
+                              {line.tag && (
+                                <p className="font-label text-[15px] text-muted">
+                                  Leather tag: <span className="text-bone">{line.tag}</span>
+                                </p>
+                              )}
+                            </div>
+                            <p className="font-display text-2xl leading-none font-extrabold">
+                              {formatPrice(line.price * line.quantity)}
+                            </p>
                           </div>
-                          <p className="font-display text-2xl leading-none font-extrabold">
-                            {formatPrice(line.price * line.quantity)}
-                          </p>
-                        </div>
-                        <div className="mt-4 flex items-center justify-between">
-                          <div className="flex items-center border border-rule">
+                          <div className="mt-4 flex items-center justify-between">
+                            <div className="flex items-center border border-rule">
+                              <button
+                                type="button"
+                                aria-label={`One fewer ${line.name}`}
+                                onClick={() => setQuantity(line.id, line.quantity - 1)}
+                                className="press inline-flex size-10 [--press:0.86] items-center justify-center"
+                              >
+                                <MinusIcon />
+                              </button>
+                              <span aria-live="polite" className="w-8 text-center font-label">
+                                {line.quantity}
+                              </span>
+                              <button
+                                type="button"
+                                aria-label={`One more ${line.name}`}
+                                onClick={() => setQuantity(line.id, line.quantity + 1)}
+                                className="press inline-flex size-10 [--press:0.86] items-center justify-center"
+                              >
+                                <PlusIcon />
+                              </button>
+                            </div>
                             <button
                               type="button"
-                              aria-label={`One fewer ${line.name}`}
-                              onClick={() => setQuantity(line.id, line.quantity - 1)}
-                              className="press inline-flex size-10 [--press:0.86] items-center justify-center"
+                              ref={(el) => {
+                                if (!el || restored.current !== line.id) return;
+                                restored.current = null;
+                                el.focus();
+                              }}
+                              onClick={() => remove(line.id)}
+                              className="font-label text-[15px] text-muted underline underline-offset-4 hover:text-bone"
                             >
-                              <MinusIcon />
-                            </button>
-                            <span aria-live="polite" className="w-8 text-center font-label">
-                              {line.quantity}
-                            </span>
-                            <button
-                              type="button"
-                              aria-label={`One more ${line.name}`}
-                              onClick={() => setQuantity(line.id, line.quantity + 1)}
-                              className="press inline-flex size-10 [--press:0.86] items-center justify-center"
-                            >
-                              <PlusIcon />
+                              Remove
                             </button>
                           </div>
-                          <button
-                            type="button"
-                            ref={(el) => {
-                              if (!el || restored.current !== line.id) return;
-                              restored.current = null;
-                              el.focus();
-                            }}
-                            onClick={() => remove(line.id)}
-                            className="font-label text-[15px] text-muted underline underline-offset-4 hover:text-bone"
-                          >
-                            Remove
-                          </button>
-                        </div>
-                      </li>
-                    ),
-                  )}
-                </ul>
+                        </li>
+                      ),
+                    )}
+                  </ul>
+                  {/* The logo's carabao with the order. It only shows when the list leaves it room, and walks while checkout opens. */}
+                  <div className="flex flex-1 flex-col items-center justify-end [container-type:size]">
+                    <div
+                      aria-hidden
+                      data-busy={busy || undefined}
+                      className="parcel-run hidden items-end [@container(min-height:130px)]:flex"
+                    >
+                      <ParcelPile from={addedFrom} />
+                      <div className="carabao" />
+                    </div>
+                  </div>
+                </div>
                 <div className="border-t border-rule px-6 pt-5 pb-[18px]">
                   <div className="flex items-baseline justify-between">
                     <span className="font-label text-[15px] text-muted">Subtotal</span>
