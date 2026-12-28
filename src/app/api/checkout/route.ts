@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { getProducts } from "@/lib/catalogue";
 import { provider } from "@/lib/checkout/config";
 import { findProblem, parseLines } from "@/lib/checkout/order";
@@ -28,6 +29,7 @@ export async function POST(request: Request) {
               request.headers.get("x-forwarded-for")?.split(",")[0].trim() ??
               null,
             host: request.headers.get("host") ?? host,
+            discount: (await cookies()).get("discount")?.value,
           })
         : await createStripeCheckout(order, origin);
 

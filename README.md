@@ -36,6 +36,7 @@ With Shopify:
 - Each style is matched to a product by its handle, or by `shopifyHandle` when the two differ.
 - Prices and stock refresh about once a minute, and are checked again when someone checks out.
 - Waist, inseam, style and tag name are added to the order as notes. If a product has them as options in Shopify, those are used instead, along with their own stock and prices.
+- Discount codes are typed in at checkout. Shareable links such as `/discount/SUMMER?redirect=/shop` add the code for the customer.
 - Checkout opens on the store's primary domain. Before this site moves to that domain, make a subdomain such as `checkout.` the primary one in Shopify.
 
 After any change to these settings, run `npm run check:live -- <address>`.

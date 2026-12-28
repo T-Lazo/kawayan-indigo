@@ -83,7 +83,7 @@ export async function getListing(handle: string): Promise<Listing | null> {
 /** Makes a Shopify cart from the bag and returns its checkout link. Price and stock are read live. */
 export async function createShopifyCheckout(
   order: { line: OrderLine; product: Product }[],
-  { buyerIp, host }: { buyerIp: string | null; host: string },
+  { buyerIp, host, discount }: { buyerIp: string | null; host: string; discount?: string },
 ): Promise<CheckoutResult> {
   type Variant = { id: string; availableForSale: boolean; price: { amount: string }; selectedOptions: Option[] };
 
@@ -155,7 +155,8 @@ export async function createShopifyCheckout(
         warnings { code }
       }
     }`,
-    { input: { lines, buyerIdentity: { countryCode: "IE" } } },
+    // Shopify ignores a code that has expired or doesn't fit the bag.
+    { input: { lines, buyerIdentity: { countryCode: "IE" }, discountCodes: discount ? [discount] : [] } },
     buyerIp,
   );
   if (cartCreate.warnings.some((w) => /NOT_ENOUGH_STOCK|OUT_OF_STOCK/.test(w.code))) {

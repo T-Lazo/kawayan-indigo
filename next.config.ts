@@ -12,7 +12,6 @@ const shopifyPages = [
   "/:shop(\\d+)/:path*",
   "/account/:path*",
   "/customer_authentication/:path*",
-  "/discount/:path*",
   "/gift_cards/:path*",
 ];
 
