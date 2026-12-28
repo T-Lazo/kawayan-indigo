@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRef } from "react";
 import { type CartLine, useCart } from "@/components/cart/cart-context";
 import { useCheckout } from "@/components/cart/use-checkout";
+import { ParcelIcon } from "@/components/icons";
 import { formatPrice } from "@/lib/products";
 
 /** `checkoutOpen` is off until the shop has somewhere to send orders. */
@@ -120,12 +121,11 @@ export function CartDrawer({ checkoutOpen }: { checkoutOpen: boolean }) {
                     ),
                   )}
                 </ul>
-                <div className="border-t border-rule px-6 pt-5 pb-7">
+                <div className="border-t border-rule px-6 pt-5 pb-[18px]">
                   <div className="flex items-baseline justify-between">
                     <span className="font-label text-[15px] text-muted">Subtotal</span>
                     <span className="font-display text-3xl font-extrabold">{formatPrice(subtotal)}</span>
                   </div>
-                  <p className="mt-1 font-label text-sm text-muted">Shipping is worked out at checkout.</p>
                   <p role="alert" className="font-label text-[15px] font-semibold text-[#e8b4a0] not-empty:mt-4">
                     {error}
                   </p>
@@ -140,6 +140,15 @@ export function CartDrawer({ checkoutOpen }: { checkoutOpen: boolean }) {
                   {!checkoutOpen && (
                     <p className="mt-2 text-center font-label text-sm text-muted">Checkout isn&apos;t connected yet.</p>
                   )}
+                  {/* Two short lines, so the badge Netlify puts in the corner of the screen fits beside them. */}
+                  <div className="mt-5 flex h-[38px] items-center gap-2.5">
+                    <ParcelIcon width={38} height={34} className="hidden shrink-0 text-thread min-[385px]:block" />
+                    <p className="font-label text-sm leading-tight text-muted max-[340px]:text-xs">
+                      Shipping added
+                      <br />
+                      at checkout.
+                    </p>
+                  </div>
                 </div>
               </>
             )}
