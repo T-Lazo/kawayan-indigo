@@ -2,13 +2,14 @@
 
 import { Drawer } from "@base-ui/react/drawer";
 import { Cross1Icon, MinusIcon, PlusIcon } from "@radix-ui/react-icons";
+import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
 import { type CartLine, useCart } from "@/components/cart/cart-context";
 import { ParcelPile } from "@/components/cart/parcel-pile";
 import { useCheckout } from "@/components/cart/use-checkout";
 import { ParcelIcon } from "@/components/icons";
-import { formatPrice } from "@/lib/products";
+import { formatPrice, photoStyle, products } from "@/lib/products";
 
 /** `checkoutOpen` is off until the shop has somewhere to send orders. */
 export function CartDrawer({ checkoutOpen }: { checkoutOpen: boolean }) {
@@ -67,57 +68,58 @@ export function CartDrawer({ checkoutOpen }: { checkoutOpen: boolean }) {
                           <UndoRow name={removed!.line.name} onUndo={undo} />
                         </li>
                       ) : (
-                        <li key={line.id} className="py-6">
-                          <div className="flex items-start justify-between gap-4">
-                            <div>
+                        <li key={line.id} className="flex gap-4 py-6 max-[359px]:gap-3">
+                          <LinePhoto handle={line.handle} />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-start justify-between gap-4">
                               <p className="font-display text-2xl leading-none font-extrabold uppercase">{line.name}</p>
-                              <p className="mt-2 font-label text-[15px] text-muted">
-                                Waist {line.waist} · Inseam {line.inseam} · {line.fit}
+                              <p className="font-display text-2xl leading-none font-extrabold">
+                                {formatPrice(line.price * line.quantity)}
                               </p>
-                              {line.tag && (
-                                <p className="font-label text-[15px] text-muted">
-                                  Leather tag: <span className="text-bone">{line.tag}</span>
-                                </p>
-                              )}
                             </div>
-                            <p className="font-display text-2xl leading-none font-extrabold">
-                              {formatPrice(line.price * line.quantity)}
+                            <p className="mt-2 font-label text-[15px] text-muted">
+                              Waist {line.waist} · Inseam {line.inseam} · {line.fit}
                             </p>
-                          </div>
-                          <div className="mt-4 flex items-center justify-between">
-                            <div className="flex items-center border border-rule">
+                            {line.tag && (
+                              <p className="font-label text-[15px] text-muted">
+                                Leather tag: <span className="text-bone">{line.tag}</span>
+                              </p>
+                            )}
+                            <div className="mt-4 flex items-center justify-between">
+                              <div className="flex items-center border border-rule">
+                                <button
+                                  type="button"
+                                  aria-label={`One fewer ${line.name}`}
+                                  onClick={() => setQuantity(line.id, line.quantity - 1)}
+                                  className="press inline-flex size-10 [--press:0.86] items-center justify-center"
+                                >
+                                  <MinusIcon />
+                                </button>
+                                <span aria-live="polite" className="w-8 text-center font-label">
+                                  {line.quantity}
+                                </span>
+                                <button
+                                  type="button"
+                                  aria-label={`One more ${line.name}`}
+                                  onClick={() => setQuantity(line.id, line.quantity + 1)}
+                                  className="press inline-flex size-10 [--press:0.86] items-center justify-center"
+                                >
+                                  <PlusIcon />
+                                </button>
+                              </div>
                               <button
                                 type="button"
-                                aria-label={`One fewer ${line.name}`}
-                                onClick={() => setQuantity(line.id, line.quantity - 1)}
-                                className="press inline-flex size-10 [--press:0.86] items-center justify-center"
+                                ref={(el) => {
+                                  if (!el || restored.current !== line.id) return;
+                                  restored.current = null;
+                                  el.focus();
+                                }}
+                                onClick={() => remove(line.id)}
+                                className="font-label text-[15px] text-muted underline underline-offset-4 hover:text-bone"
                               >
-                                <MinusIcon />
-                              </button>
-                              <span aria-live="polite" className="w-8 text-center font-label">
-                                {line.quantity}
-                              </span>
-                              <button
-                                type="button"
-                                aria-label={`One more ${line.name}`}
-                                onClick={() => setQuantity(line.id, line.quantity + 1)}
-                                className="press inline-flex size-10 [--press:0.86] items-center justify-center"
-                              >
-                                <PlusIcon />
+                                Remove
                               </button>
                             </div>
-                            <button
-                              type="button"
-                              ref={(el) => {
-                                if (!el || restored.current !== line.id) return;
-                                restored.current = null;
-                                el.focus();
-                              }}
-                              onClick={() => remove(line.id)}
-                              className="font-label text-[15px] text-muted underline underline-offset-4 hover:text-bone"
-                            >
-                              Remove
-                            </button>
                           </div>
                         </li>
                       ),
@@ -175,6 +177,17 @@ export function CartDrawer({ checkoutOpen }: { checkoutOpen: boolean }) {
         </Drawer.Viewport>
       </Drawer.Portal>
     </Drawer.Root>
+  );
+}
+
+/** The shop photo of the jeans. The name beside it already says which pair it is, so it has no alt text. */
+function LinePhoto({ handle }: { handle: string }) {
+  const card = products.find((p) => p.handle === handle)?.card;
+  if (!card) return null;
+  return (
+    <div className="relative h-[110px] w-[88px] shrink-0 overflow-hidden bg-night-2 max-[359px]:h-20 max-[359px]:w-16">
+      <Image src={card.src} alt="" fill sizes="88px" style={photoStyle(card)} className="object-cover" />
+    </div>
   );
 }
 
