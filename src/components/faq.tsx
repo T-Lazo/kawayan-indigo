@@ -1,20 +1,22 @@
 import { PlusIcon } from "@radix-ui/react-icons";
 import Link from "next/link";
-import { faqs } from "@/lib/faq";
+import { getFaqs } from "@/lib/texts";
 
 /** Questions that open in place, on the cream background. */
-export function Faq() {
+export async function Faq() {
+  const faqs = await getFaqs();
+
   return (
     <section aria-labelledby="faq-title" className="bg-bone-2 py-16 text-night md:py-24">
       <div className="mx-auto grid max-w-[1440px] gap-10 px-5 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16 md:px-12">
         <h2 id="faq-title" className="font-display text-[clamp(60px,8vw,88px)] leading-[0.9] font-black uppercase">
           Common questions
         </h2>
-        <div className="divide-y divide-night/20 border-y border-night/20">
-          {faqs.map(({ question, answer, link }) => (
-            <details key={question} className="group">
+        <div className="min-w-0 divide-y divide-night/20 border-y border-night/20">
+          {faqs.map(({ question, answer, link }, i) => (
+            <details key={i} className="group">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-xl leading-snug font-semibold focus-visible:outline-night [&::-webkit-details-marker]:hidden">
-                {question}
+                <span className="min-w-0">{question}</span>
                 <PlusIcon
                   aria-hidden
                   width={22}
@@ -27,7 +29,7 @@ export function Faq() {
                 {link && (
                   <Link
                     href={link.href}
-                    className="mt-3 inline-block font-semibold text-night underline decoration-night/40 underline-offset-4 hover:decoration-night focus-visible:outline-night"
+                    className="mt-3 inline-block max-w-full font-semibold text-night underline decoration-night/40 underline-offset-4 hover:decoration-night focus-visible:outline-night"
                   >
                     {link.label}
                   </Link>

@@ -76,7 +76,7 @@ Then open [http://localhost:3000](http://localhost:3000).
 | `NEXT_PUBLIC_NEWSLETTER_URL` | Address the email signup form posts to |
 | `CHECKOUT_PROVIDER` | `shopify`, `stripe`, or empty to keep checkout closed |
 | `SHOPIFY_STORE_DOMAIN` | The store's `myshopify.com` address |
-| `SHOPIFY_STOREFRONT_TOKEN` | Optional private token from Shopify's Headless channel |
+| `SHOPIFY_STOREFRONT_TOKEN` | Private token from Shopify's Headless channel. Optional for selling, needed for texts edited in Shopify |
 | `STRIPE_SECRET_KEY` | Stripe key that can write Checkout Sessions |
 | `STRIPE_SHIPPING_RATE` | Delivery charge, as a Stripe shipping rate ID |
 

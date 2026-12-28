@@ -4,7 +4,10 @@ export type Faq = {
   link?: { href: string; label: string };
 };
 
-/** Short answers drawn from the store policies and care guide. Update them together. */
+/**
+ * Short answers drawn from the store policies and care guide. Update them together. Questions added in
+ * Shopify replace these, see `texts.ts`.
+ */
 export const faqs: Faq[] = [
   {
     question: "How long will my jeans take?",

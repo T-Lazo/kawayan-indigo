@@ -9,6 +9,7 @@ import { Seam } from "@/components/seam";
 import { careSteps } from "@/lib/care";
 import { getProducts } from "@/lib/catalogue";
 import { formatPrice, photo, photoStyle } from "@/lib/products";
+import { getTexts } from "@/lib/texts";
 
 const lookbook = [
   photo("DSCF3152.jpg", 2080, 3698, "Kawayan Indigo jeans on the street"),
@@ -20,24 +21,6 @@ const lookbook = [
   photo("DSCF2926.jpg", 2080, 3697, "Haligi-01 worn by two models against a dark wall"),
 ];
 
-const steps = [
-  {
-    photo: photo("DSCF4011.jpg", 2080, 3120, "Leather patch debossed with the carabao logo"),
-    title: "Your measurements",
-    text: "Waist, inseam and fit, picked on the product page when you order.",
-  },
-  {
-    photo: photo("DSCF4009.jpg", 2080, 3120, "Coin pocket with copper rivets and gold stitching"),
-    title: "Copper and thread",
-    text: "Copper rivets and gold contrast stitching on raw selvedge denim.",
-  },
-  {
-    photo: photo("DSCF4013.jpg", 2080, 3120, "Binakol inside out: woven pocket bags and selvedge seams"),
-    title: "Sewn for you",
-    text: "Your pair takes 2–4 weeks to make, then 1–3 working days to reach you in Ireland.",
-  },
-];
-
 const carePhotos = [
   photo("denim-manual.jpg", 2080, 1387, "The Denim Manual, a book bound in denim, lying on raw denim"),
   {
@@ -47,15 +30,12 @@ const carePhotos = [
 ];
 
 export default async function Home() {
-  const products = await getProducts();
+  const [products, { headline, intro, introExtra, banner, steps }] = await Promise.all([getProducts(), getTexts()]);
   const newest = products.slice(0, 4);
+  // The usual headline runs edge to edge on one line. A longer one wraps.
+  const oneLine = headline.join(" ").length <= 21;
   const bannerItems = [
-    "All jeans are made to order",
-    "2–4 weeks to make",
-    "1–3 working days to deliver in Ireland",
-    "Shown at Common Thread, Dublin Independent Fashion Week 2026",
-    "Three looks at IMMA, autumn 2025",
-    "Sold-out show, Dublin Independent Fashion Week 2025",
+    ...banner,
     ...newest.map((p) => `${[p.name, p.weight].filter(Boolean).join(" ")} · ${p.available ? formatPrice(p.price) : "sold out"}`),
   ];
 
@@ -77,15 +57,17 @@ export default async function Home() {
             <div className="mx-auto max-w-[1440px] px-5 pb-5 md:px-12 md:pb-10">
               {/* Sized from the row's own width, so the headline always runs edge to edge. */}
               <div className="@container">
-                <h1 className="font-display text-[20cqw] leading-[0.88] font-black uppercase md:text-[10.1cqw] md:whitespace-nowrap">
-                  Denim made <br className="md:hidden" />
-                  to measure
+                <h1
+                  className={`font-display text-[20cqw] leading-[0.88] font-black uppercase md:text-[10.1cqw] ${oneLine ? "md:whitespace-nowrap" : ""}`}
+                >
+                  {headline[0]} <br className="md:hidden" />
+                  {headline[1]}
                 </h1>
               </div>
               <div className="mt-3 grid gap-4 md:mt-7 md:grid-cols-[1fr_auto] md:items-center md:gap-10 md:border-t md:border-bone/30 md:pt-6">
-                <p className="text-[17px] leading-relaxed md:text-lg">
-                  <span className="md:block">Raw selvedge denim, sewn to your size. </span>
-                  <span className="hidden md:block">Every pair is named after something from the Philippines.</span>
+                <p className="min-w-0 text-[17px] leading-relaxed md:text-lg">
+                  <span className="md:block">{intro} </span>
+                  <span className="hidden md:block">{introExtra}</span>
                 </p>
                 <div className="grid gap-3 md:flex">
                   <Link
@@ -122,7 +104,7 @@ export default async function Home() {
             </h2>
             <ol data-seam="steps" className="mt-7 grid gap-6 md:mt-12 md:grid-cols-3 md:gap-6">
               {steps.map((step, i) => (
-                <li key={step.title} className="grid grid-cols-[96px_1fr] items-center gap-x-4 md:block">
+                <li key={i} className="grid min-w-0 grid-cols-[96px_1fr] items-center gap-x-4 md:block">
                   <div className="relative row-span-2 aspect-square overflow-hidden md:aspect-[4/5]">
                     <Image
                       src={step.photo.src}
@@ -135,10 +117,10 @@ export default async function Home() {
                   <span aria-hidden className="mt-5 hidden font-display text-[44px] leading-none font-black md:block">
                     0{i + 1}
                   </span>
-                  <h3 className="self-end font-display text-2xl leading-none font-extrabold uppercase md:mt-2 md:text-[28px] md:leading-none">
+                  <h3 className="min-w-0 self-end font-display text-2xl leading-none font-extrabold uppercase md:mt-2 md:text-[28px] md:leading-none">
                     {step.title}
                   </h3>
-                  <p className="mt-1.5 max-w-[34ch] self-start text-base leading-snug text-ink-soft md:mt-2 md:text-[17px] md:leading-relaxed">
+                  <p className="mt-1.5 max-w-[34ch] min-w-0 self-start text-base leading-snug text-ink-soft md:mt-2 md:text-[17px] md:leading-relaxed">
                     {step.text}
                   </p>
                 </li>
@@ -174,7 +156,7 @@ export default async function Home() {
               </h2>
               <ol className="mt-8 divide-y divide-night/20 border-y border-night/20 md:mt-10">
                 {careSteps.map((step, i) => (
-                  <li key={step.title} className="flex items-baseline gap-5 py-4 md:py-5">
+                  <li key={i} className="flex items-baseline gap-5 py-4 md:py-5">
                     <span aria-hidden className="w-6 font-display text-3xl leading-none font-black">
                       {i + 1}
                     </span>

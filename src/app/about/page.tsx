@@ -5,6 +5,7 @@ import { PageHeading } from "@/components/page-heading";
 import { milestones } from "@/lib/milestones";
 import { getProducts } from "@/lib/catalogue";
 import { photo } from "@/lib/products";
+import { getTexts } from "@/lib/texts";
 
 export const metadata: Metadata = {
   title: "About",
@@ -25,7 +26,7 @@ const workshop = [
 ];
 
 export default async function AboutPage() {
-  const products = await getProducts();
+  const [products, { about }] = await Promise.all([getProducts(), getTexts()]);
   const named = products.filter((p) => p.meaning?.definition ?? p.meaning?.gloss);
 
   return (
@@ -46,19 +47,12 @@ export default async function AboutPage() {
             />
           </div>
 
-          <div className="max-w-[60ch]">
-            <p className="text-[clamp(1.5rem,3vw,2.125rem)] leading-snug text-bone">
-              Franz is a Filipino designer based in Dublin. Self-taught, his work focuses on timeless silhouettes with
-              his own personal flair.
-            </p>
+          <div className="max-w-[60ch] min-w-0">
+            <p className="text-[clamp(1.5rem,3vw,2.125rem)] leading-snug text-bone">{about.intro}</p>
 
             <section className="mt-14">
               <h2 className="font-display text-4xl leading-none font-extrabold uppercase">The goal</h2>
-              <p className="mt-4 text-lg leading-relaxed text-[#ddd8c8]">
-                Build long-term brand loyalty through transparency, hands-on production, and a direct connection between
-                the maker and the wearer. Every pair is customised with the customer&apos;s own name stamped on its
-                leather tag.
-              </p>
+              <p className="mt-4 text-lg leading-relaxed text-[#ddd8c8]">{about.goal}</p>
             </section>
 
             <section className="mt-14">

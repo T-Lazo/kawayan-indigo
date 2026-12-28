@@ -8,6 +8,7 @@ import { ProductCard } from "@/components/product/product-card";
 import { getProducts } from "@/lib/catalogue";
 import { formatPrice, type Product } from "@/lib/products";
 import { site } from "@/lib/site";
+import { getTexts } from "@/lib/texts";
 
 /** Styles added to Shopify later get their page the first time someone opens it. */
 export async function generateStaticParams() {
@@ -59,7 +60,7 @@ function ProductSkeleton() {
 
 async function ProductView({ params }: { params: PageProps<"/products/[handle]">["params"] }) {
   const { handle } = await params;
-  const all = await getProducts();
+  const [all, { terms }] = await Promise.all([getProducts(), getTexts()]);
   const product = findProduct(all, handle);
   if (!product) notFound();
 
@@ -122,7 +123,7 @@ async function ProductView({ params }: { params: PageProps<"/products/[handle]">
               </div>
             )}
 
-            <BuyBox product={product} />
+            <BuyBox product={product} terms={terms} />
 
             <div className="mt-10 border-t border-rule pt-6">
               <h2 className="font-label text-[15px] font-semibold">Details</h2>

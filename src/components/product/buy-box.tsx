@@ -13,7 +13,7 @@ import { formatPrice, type Product } from "@/lib/products";
  * Made-to-order options, placed after the name and price. A sold-out product shows the same
  * options disabled so the sizing is still visible.
  */
-export function BuyBox({ product }: { product: Product }) {
+export function BuyBox({ product, terms }: { product: Product; terms: string[] }) {
   const { options, available } = product;
   const { add } = useCart();
   const [waist, setWaist] = useState<number | null>(null);
@@ -106,7 +106,7 @@ export function BuyBox({ product }: { product: Product }) {
           >
             Add to bag · {formatPrice(product.price)}
           </button>
-          <OrderTerms />
+          <OrderTerms terms={terms} />
         </>
       ) : (
         <>
@@ -130,23 +130,31 @@ export function BuyBox({ product }: { product: Product }) {
   );
 }
 
-/** What to know before ordering, taken from the store policies. Update it together with `faq.ts`. */
-function OrderTerms() {
+/** What to know before ordering. The first line stands out up to its first comma. */
+function OrderTerms({ terms: [making, ...others] }: { terms: string[] }) {
+  const [lead, ...rest] = making.split(",");
   return (
     <ul className="mt-5 space-y-1.5 font-label text-[15px] leading-snug text-muted">
       <li>
-        <span className="font-semibold text-bone">Made for you in 2–4 weeks</span>, then 1–3 working days to arrive.
+        <span className="font-semibold text-bone">{lead}</span>
+        {rest.length > 0 && `,${rest.join(",")}`}
       </li>
-      <li>Ships within Ireland only.</li>
-      <li>
-        Cancel within 24 hours if work hasn&apos;t started. No returns after that, unless there&apos;s a defect.{" "}
-        <Link
-          href="/policies/refund-policy"
-          className="whitespace-nowrap text-bone underline decoration-rule underline-offset-4 hover:decoration-bone"
-        >
-          Refund policy
-        </Link>
-      </li>
+      {others.map((line, i) => (
+        <li key={i}>
+          {line}
+          {i === others.length - 1 && (
+            <>
+              {" "}
+              <Link
+                href="/policies/refund-policy"
+                className="whitespace-nowrap text-bone underline decoration-rule underline-offset-4 hover:decoration-bone"
+              >
+                Refund policy
+              </Link>
+            </>
+          )}
+        </li>
+      ))}
     </ul>
   );
 }
