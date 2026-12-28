@@ -132,9 +132,14 @@ export function CartDrawer({ checkoutOpen }: { checkoutOpen: boolean }) {
                   <button
                     type="button"
                     disabled={!checkoutOpen || busy}
-                    onClick={checkOut}
-                    className="press mt-5 h-[54px] w-full border-[1.5px] border-bone bg-bone text-[15px] font-semibold text-night enabled:hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
+                    onClick={() => {
+                      navigator.vibrate?.(12);
+                      checkOut();
+                    }}
+                    data-busy={busy || undefined}
+                    className="patch-button mt-5 h-[54px] w-full text-[15px] font-semibold text-night"
                   >
+                    {checkoutOpen && <Seam />}
                     {busy ? "Opening checkout…" : "Checkout"}
                   </button>
                   {!checkoutOpen && (
@@ -156,6 +161,18 @@ export function CartDrawer({ checkoutOpen }: { checkoutOpen: boolean }) {
         </Drawer.Viewport>
       </Drawer.Portal>
     </Drawer.Root>
+  );
+}
+
+/** Gold thread sewn around the button when the bag opens. It keeps moving while checkout is on its way. */
+function Seam() {
+  return (
+    <svg aria-hidden className="seam-line">
+      <mask id="checkout-seam">
+        <rect pathLength={1} />
+      </mask>
+      <rect mask="url(#checkout-seam)" />
+    </svg>
   );
 }
 
