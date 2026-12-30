@@ -649,6 +649,11 @@ body:has(.hero-only) > :not(main) {
     display: block;
   }
 
+  /* The thread runs down the middle here, so a long title wraps before it gets there. */
+  .section-title {
+    max-width: 48.5%;
+  }
+
   /* Clear cloth under the denim care text for the sun that finishes the seam. */
   .sun-room {
     padding-bottom: 316px;

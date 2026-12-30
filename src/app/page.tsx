@@ -11,16 +11,6 @@ import { getProducts } from "@/lib/catalogue";
 import { formatPrice, photo, photoStyle } from "@/lib/products";
 import { getTexts } from "@/lib/texts";
 
-const lookbook = [
-  photo("DSCF3152.jpg", 2080, 3698, "Kawayan Indigo jeans on the street"),
-  photo("DSCF2932.jpg", 2080, 2600, "Two models in wide-leg jeans leaning against a dark wall"),
-  photo("DSCF2506.jpg", 2080, 3698, "Wide-leg jeans worn outside a shopfront"),
-  photo("DSCF2915-1.jpg", 2080, 3697, "Haligi-01 from the back and the front"),
-  photo("street-sitting.jpg", 1600, 900, "Close-up of wide-leg jeans on two people sitting on a stone wall"),
-  photo("DSCF2657-1.jpg", 2080, 3698, "Two people in wide-leg jeans walking past a brick building"),
-  photo("DSCF2926.jpg", 2080, 3697, "Haligi-01 worn by two models against a dark wall"),
-];
-
 const carePhotos = [
   photo("denim-manual.jpg", 2080, 1387, "The Denim Manual, a book bound in denim, lying on raw denim"),
   {
@@ -30,7 +20,8 @@ const carePhotos = [
 ];
 
 export default async function Home() {
-  const [products, { headline, intro, introExtra, banner, steps }] = await Promise.all([getProducts(), getTexts()]);
+  const [products, texts] = await Promise.all([getProducts(), getTexts()]);
+  const { headline, intro, introExtra, banner, titles, lookbook, steps } = texts;
   const newest = products.slice(0, 4);
   // The usual headline runs edge to edge on one line. A longer one wraps.
   const oneLine = headline.join(" ").length <= 21;
@@ -93,14 +84,14 @@ export default async function Home() {
 
       <div className="relative">
         <Seam />
-        <Lookbook photos={lookbook} />
+        <Lookbook title={titles.lookbook} photos={lookbook} />
 
         <ProductRow products={newest} />
 
         <section data-seam="how" className="bg-bone-2 py-12 text-night md:py-24">
           <div className="mx-auto max-w-[1440px] px-5 md:px-12">
-            <h2 className="font-display text-[clamp(60px,8vw,88px)] leading-[0.9] font-black text-balance uppercase">
-              How it&apos;s done
+            <h2 className="section-title font-display text-[clamp(60px,8vw,88px)] leading-[0.9] font-black text-balance wrap-break-word uppercase">
+              {titles.how}
             </h2>
             <ol data-seam="steps" className="mt-7 grid gap-6 md:mt-12 md:grid-cols-3 md:gap-6">
               {steps.map((step, i) => (
@@ -129,7 +120,7 @@ export default async function Home() {
           </div>
         </section>
 
-        <Moments />
+        <Moments title={titles.show} />
 
         <section data-seam="care" className="bg-bone-2 text-night">
           <div className="mx-auto grid max-w-[1440px] md:grid-cols-2">
@@ -151,8 +142,8 @@ export default async function Home() {
               ))}
             </div>
             <div className="sun-room flex flex-col justify-center px-5 py-12 md:px-12 md:py-24">
-              <h2 className="font-display text-[clamp(60px,8vw,88px)] leading-[0.9] font-black uppercase">
-                Denim care
+              <h2 className="font-display text-[clamp(60px,8vw,88px)] leading-[0.9] font-black wrap-break-word uppercase">
+                {titles.care}
               </h2>
               <ol className="mt-8 divide-y divide-night/20 border-y border-night/20 md:mt-10">
                 {careSteps.map((step, i) => (

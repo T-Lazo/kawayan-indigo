@@ -10,6 +10,7 @@
  * site says today. Needs `SHOPIFY_CLIENT_ID` and `SHOPIFY_CLIENT_SECRET`, or a `SHOPIFY_ADMIN_TOKEN`.
  */
 import { faqs } from "../src/lib/faq.ts";
+import { milestones } from "../src/lib/milestones.ts";
 import { writtenTexts } from "../src/lib/written-texts.ts";
 
 const API_VERSION = "2026-10";
@@ -29,12 +30,24 @@ const line = (key, name, description, max) => ({
 });
 const text = (key, name, description) => ({ key, name, description, type: "multi_line_text_field" });
 const lines = (key, name, description) => ({ key, name, description, type: "list.single_line_text_field" });
+const title = (key, name, max = 24) => line(key, name, `Up to ${max} letters. Empty shows the original title.`, max);
 const picture = (key, name, description) => ({
   key,
   name,
   description,
   type: "file_reference",
   validations: [{ name: "file_type_options", value: '["Image"]' }],
+});
+
+const pictures = (key, name, description, max) => ({
+  key,
+  name,
+  description,
+  type: "list.file_reference",
+  validations: [
+    { name: "file_type_options", value: '["Image"]' },
+    { name: "list.max", value: String(max) },
+  ],
 });
 
 const productFields = [
@@ -66,16 +79,30 @@ const types = [
       line("intro", "Intro", "Under the headline."),
       line("intro_extra", "Intro, second line", "Only shown on computers."),
       lines("banner", "Moving banner", "One message on each line. Your jeans and their prices are added after them."),
+      title("lookbook_title", "Lookbook: title"),
+      pictures("lookbook_photos", "Lookbook: photos", "Up to 20, in this order. They replace all the original photos.", 20),
+      title("how_title", "How it's done: title"),
       ...writtenTexts.steps.flatMap((_, i) => [
         line(`step_${i + 1}_title`, `How it's done ${i + 1}: title`, "Two or three words."),
         text(`step_${i + 1}_text`, `How it's done ${i + 1}: text`, "A sentence."),
         picture(`step_${i + 1}_photo`, `How it's done ${i + 1}: photo`, "An upright photo works best."),
       ]),
+      title("show_title", "On show: title"),
+      title("care_title", "Denim care: title"),
       text("about_intro", "About: introduction", "The large text at the top of the About page."),
-      text("about_goal", "About: the goal", "Under the heading The goal."),
+      title("goal_title", "About, the goal: title"),
+      text("about_goal", "About: the goal", "Under the title above."),
+      title("names_title", "About, the names: title"),
+      line("names_text", "About, the names: text", "Under the title above. The names and meanings come from your products."),
+      title("workshop_title", "About, the workshop: title"),
+      text("workshop_text", "About, the workshop: text", "Beside the title above."),
+      title("story_title", "About, the story so far: title"),
       line("order_note_1", "Under Add to bag, line 1", "The part before the first comma stands out."),
       line("order_note_2", "Under Add to bag, line 2", "Where you ship to."),
       line("order_note_3", "Under Add to bag, line 3", "Cancelling and returns. A link to the refund policy comes after it."),
+      title("more_title", "Under each product: title above the other jeans", 30),
+      text("contact_intro", "Contact: introduction", "The large text at the top of the Contact page."),
+      title("questions_title", "Contact, common questions: title"),
     ],
   },
   {
@@ -89,6 +116,19 @@ const types = [
       line("link", "Link", "Optional. A page on this site such as /denim-care, or a full web address."),
       line("link_name", "Link name", "What the link says, such as: Denim care guide"),
       { key: "position", name: "Position", description: "1 comes first.", type: "number_integer" },
+    ],
+  },
+  {
+    type: "story_so_far",
+    name: "The story so far",
+    description: "The events on the About page, oldest first. Once there is one here, only the ones here are shown.",
+    displayNameKey: "title",
+    fieldDefinitions: [
+      { ...line("title", "Title", "Such as: A sold-out show"), required: true },
+      { key: "date", name: "Date", description: "Puts the events in order. The site shows the month and year.", type: "date", required: true },
+      line("date_shown", "Date as shown", "Optional. Shown instead of the month and year, such as: Autumn 2025"),
+      { ...text("text", "Text", "A sentence or two."), required: true },
+      line("link", "Link", "Optional. The post about it, as a full web address."),
     ],
   },
 ];
@@ -204,12 +244,12 @@ const addEntry = (type, handle, values) =>
     },
   );
 
-const isEmpty = async (type) =>
+const firstEntry = async (type) =>
   (await admin(`query Any($type: String!) { metaobjects(type: $type, first: 1) { nodes { id } } }`, { type })).metaobjects
-    .nodes.length === 0;
+    .nodes[0];
 
 function todaysTexts() {
-  const { headline, intro, introExtra, banner, steps, about, terms } = writtenTexts;
+  const { headline, intro, introExtra, banner, titles, steps, about, contact, terms } = writtenTexts;
   return {
     headline_1: headline[0],
     headline_2: headline[1],
@@ -217,31 +257,53 @@ function todaysTexts() {
     intro_extra: introExtra,
     banner: JSON.stringify(banner),
     ...Object.fromEntries(steps.flatMap((s, i) => [[`step_${i + 1}_title`, s.title], [`step_${i + 1}_text`, s.text]])),
+    ...Object.fromEntries(Object.entries(titles).map(([key, title]) => [`${key}_title`, title])),
     about_intro: about.intro,
     about_goal: about.goal,
+    names_text: about.names,
+    workshop_text: about.workshop,
+    contact_intro: contact,
     ...Object.fromEntries(terms.map((term, i) => [`order_note_${i + 1}`, term])),
   };
 }
 
+/** Fills an empty list. One with anything in it is left alone. */
+async function addList(type, name, entries) {
+  if (await firstEntry(type)) return say("there", `${name}, left as they are`);
+  if (!withTexts) return say("none", `${name}, so the site shows its own`);
+  for (const values of entries) await addEntry(type, null, values);
+  say("added", `${entries.length} ${name.toLowerCase()}`);
+}
+
 async function addEntries() {
   console.log("\nEntries");
-  if (await isEmpty("website_texts")) {
+  if (!(await firstEntry("website_texts"))) {
     await addEntry("website_texts", "website-texts", withTexts ? todaysTexts() : {});
     say("added", withTexts ? "Website texts, with today's texts" : "Website texts, with empty boxes");
   } else {
     say("there", "Website texts, left as it is");
   }
-  if (!(await isEmpty("common_question"))) return say("there", "Common questions, left as they are");
-  if (!withTexts) return say("none", "Common questions, so the site shows its own");
-  for (const [i, { question, answer, link }] of faqs.entries()) {
-    await addEntry("common_question", null, {
+  await addList(
+    "common_question",
+    "Common questions",
+    faqs.map(({ question, answer, link }, i) => ({
       question,
       answer,
       ...(link && { link: link.href, link_name: link.label }),
       position: i + 1,
-    });
-  }
-  say("added", `${faqs.length} common questions`);
+    })),
+  );
+  await addList(
+    "story_so_far",
+    "Events in the story so far",
+    milestones.map(({ day, date, title, text, href }) => ({
+      title,
+      date: day,
+      ...(date && { date_shown: date }),
+      text,
+      ...(href && { link: href }),
+    })),
+  );
 }
 
 try {

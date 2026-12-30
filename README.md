@@ -59,7 +59,7 @@ Binakol and Haligi-01 are written in `src/lib/products.ts`. A website field that
 
 ### Changing the texts in Shopify
 
-Tags, website fields, website texts and common questions can only be read with `SHOPIFY_STOREFRONT_TOKEN`. Without it the site still works, says what is written in the code, and lists up to 40 pairs with 12 photos each.
+Tags, website fields, website texts, common questions and the story so far can only be read with `SHOPIFY_STOREFRONT_TOKEN`. Without it the site still works, says what is written in the code, and lists up to 40 pairs with 12 photos each.
 
 To add the boxes to a store, once:
 
@@ -74,9 +74,9 @@ The store's owner needs two bookmarks:
 | Bookmark | Where | What it changes |
 |---|---|---|
 | Products | `admin.shopify.com/store/<store>/products` | Pairs, photos, prices, sizes and what a name means |
-| Website texts | `admin.shopify.com/store/<store>/content`, then Website texts | Headline, intro, moving banner, How it's done, About and the lines under Add to bag. Common questions are in the list beside it |
+| Website texts | `admin.shopify.com/store/<store>/content`, then Website texts | Headline, intro, moving banner, section titles, Lookbook photos, How it's done, About, the lines under Add to bag and the Contact introduction. Common questions and The story so far are in the lists beside it |
 
-An empty box shows the text in `src/lib/written-texts.ts`. Once there is one common question in Shopify, only the ones there are shown. Texts are plain, so formatting and code show up as typed.
+An empty box shows the text in `src/lib/written-texts.ts`. Common questions and The story so far work as a whole: once there is one entry in Shopify, only the ones there are shown. The same goes for the Lookbook photos. Texts are plain, so formatting and code show up as typed.
 
 ## Getting started
 

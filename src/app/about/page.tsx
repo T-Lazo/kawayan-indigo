@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { PageHeading } from "@/components/page-heading";
-import { milestones } from "@/lib/milestones";
+import { monthOf } from "@/lib/milestones";
 import { getProducts } from "@/lib/catalogue";
 import { photo } from "@/lib/products";
-import { getTexts } from "@/lib/texts";
+import { getMilestones, getTexts } from "@/lib/texts";
 
 export const metadata: Metadata = {
   title: "About",
@@ -26,7 +26,7 @@ const workshop = [
 ];
 
 export default async function AboutPage() {
-  const [products, { about }] = await Promise.all([getProducts(), getTexts()]);
+  const [products, { about, titles }, milestones] = await Promise.all([getProducts(), getTexts(), getMilestones()]);
   const named = products.filter((p) => p.meaning?.definition ?? p.meaning?.gloss);
 
   return (
@@ -51,15 +51,13 @@ export default async function AboutPage() {
             <p className="text-[clamp(1.5rem,3vw,2.125rem)] leading-snug text-bone">{about.intro}</p>
 
             <section className="mt-14">
-              <h2 className="font-display text-4xl leading-none font-extrabold uppercase">The goal</h2>
+              <h2 className="font-display text-4xl leading-none font-extrabold wrap-break-word uppercase">{titles.goal}</h2>
               <p className="mt-4 text-lg leading-relaxed text-[#ddd8c8]">{about.goal}</p>
             </section>
 
             <section className="mt-14">
-              <h2 className="font-display text-4xl leading-none font-extrabold uppercase">The names</h2>
-              <p className="mt-4 text-lg leading-relaxed text-[#ddd8c8]">
-                Each style is named after something from the Philippines.
-              </p>
+              <h2 className="font-display text-4xl leading-none font-extrabold wrap-break-word uppercase">{titles.names}</h2>
+              <p className="mt-4 text-lg leading-relaxed text-[#ddd8c8]">{about.names}</p>
               <dl className="mt-6 divide-y divide-rule border-y border-rule">
                 {named.map((p) => (
                   <div key={p.handle} className="py-5">
@@ -90,13 +88,11 @@ export default async function AboutPage() {
           <div className="grid items-end gap-6 md:grid-cols-2 md:gap-12">
             <h2
               id="workshop-title"
-              className="font-display text-[clamp(60px,8vw,88px)] leading-[0.9] font-black uppercase"
+              className="font-display text-[clamp(60px,8vw,88px)] leading-[0.9] font-black wrap-break-word uppercase"
             >
-              The workshop
+              {titles.workshop}
             </h2>
-            <p className="max-w-[44ch] text-lg leading-relaxed text-ink-soft">
-              Kawayan Indigo is a one-person operation. Each pair is made carefully from start to finish.
-            </p>
+            <p className="max-w-[44ch] text-lg leading-relaxed text-ink-soft">{about.workshop}</p>
           </div>
 
           <div className="relative mt-8 aspect-[3/2] overflow-hidden bg-night/10 md:mt-12 md:aspect-video">
@@ -138,25 +134,27 @@ export default async function AboutPage() {
 
       <section aria-labelledby="story-title" className="py-16 md:py-24">
         <div className="mx-auto max-w-[1440px] px-5 md:px-12">
-          <h2 id="story-title" className="font-display text-[clamp(60px,8vw,88px)] leading-[0.9] font-black text-balance uppercase">
-            The story so far
+          <h2 id="story-title" className="font-display text-[clamp(60px,8vw,88px)] leading-[0.9] font-black text-balance wrap-break-word uppercase">
+            {titles.story}
           </h2>
           <ol className="mt-8 divide-y divide-rule border-y border-rule md:mt-12">
-            {milestones.map((m) => (
+            {milestones.map((m, i) => (
               <li
-                key={m.href}
+                key={i}
                 className="grid gap-2 py-6 md:grid-cols-[minmax(0,2fr)_minmax(0,4fr)_minmax(0,6fr)] md:items-baseline md:gap-8 md:py-7"
               >
-                <p className="font-label text-[15px] font-semibold text-thread">{m.date}</p>
+                <p className="font-label text-[15px] font-semibold text-thread">{m.date || monthOf(m.day)}</p>
                 <h3 className="font-display text-3xl leading-none font-extrabold uppercase">{m.title}</h3>
                 <div className="max-w-[60ch] text-base leading-relaxed text-[#ddd8c8]">
                   <p>{m.text}</p>
-                  <a
-                    href={m.href}
-                    className="mt-2 inline-block font-label text-[15px] font-semibold text-bone underline decoration-rule underline-offset-4 hover:decoration-bone"
-                  >
-                    See the post<span className="sr-only">: {m.title}</span>
-                  </a>
+                  {m.href && (
+                    <a
+                      href={m.href}
+                      className="mt-2 inline-block font-label text-[15px] font-semibold text-bone underline decoration-rule underline-offset-4 hover:decoration-bone"
+                    >
+                      See the post<span className="sr-only">: {m.title}</span>
+                    </a>
+                  )}
                 </div>
               </li>
             ))}

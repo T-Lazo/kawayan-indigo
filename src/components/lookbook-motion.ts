@@ -106,7 +106,7 @@ export function moveRow(row: HTMLElement) {
     if (nudged || !inView) return;
     nudged = true;
     seen.disconnect();
-    if (row.scrollLeft > 2) return;
+    if (row.scrollLeft > 2 || row.scrollWidth <= row.clientWidth) return;
     moves = photos.map((photo) =>
       photo.animate(
         [

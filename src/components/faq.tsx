@@ -1,16 +1,16 @@
 import { PlusIcon } from "@radix-ui/react-icons";
 import Link from "next/link";
-import { getFaqs } from "@/lib/texts";
+import { getFaqs, getTexts } from "@/lib/texts";
 
 /** Questions that open in place, on the cream background. */
 export async function Faq() {
-  const faqs = await getFaqs();
+  const [faqs, { titles }] = await Promise.all([getFaqs(), getTexts()]);
 
   return (
     <section aria-labelledby="faq-title" className="bg-bone-2 py-16 text-night md:py-24">
       <div className="mx-auto grid max-w-[1440px] gap-10 px-5 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16 md:px-12">
-        <h2 id="faq-title" className="font-display text-[clamp(60px,8vw,88px)] leading-[0.9] font-black uppercase">
-          Common questions
+        <h2 id="faq-title" className="min-w-0 font-display text-[clamp(60px,8vw,88px)] leading-[0.9] font-black wrap-break-word uppercase">
+          {titles.questions}
         </h2>
         <div className="min-w-0 divide-y divide-night/20 border-y border-night/20">
           {faqs.map(({ question, answer, link }, i) => (

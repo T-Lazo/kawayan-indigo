@@ -60,7 +60,7 @@ function ProductSkeleton() {
 
 async function ProductView({ params }: { params: PageProps<"/products/[handle]">["params"] }) {
   const { handle } = await params;
-  const [all, { terms }] = await Promise.all([getProducts(), getTexts()]);
+  const [all, { terms, titles }] = await Promise.all([getProducts(), getTexts()]);
   const product = findProduct(all, handle);
   if (!product) notFound();
 
@@ -172,7 +172,7 @@ async function ProductView({ params }: { params: PageProps<"/products/[handle]">
 
       {others.length > 0 && (
         <section className="mx-auto max-w-[1440px] border-t border-rule px-5 pt-14 pb-24 md:px-12">
-          <h2 className="font-display text-5xl leading-[0.95] font-extrabold uppercase md:text-6xl">More from Kawayan Indigo</h2>
+          <h2 className="font-display text-5xl leading-[0.95] font-extrabold wrap-break-word uppercase md:text-6xl">{titles.more}</h2>
           <div className="mt-8 grid gap-6 md:grid-cols-2">
             {others.map((p) => (
               <ProductCard key={p.handle} product={p} sizes="(min-width: 768px) 50vw, 100vw" />

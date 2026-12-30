@@ -97,15 +97,15 @@ function Caption({ title, date, credit }: { title: string; date: string; credit?
 }
 
 /** Shows and other good moments, with the photographers credited. */
-export function Moments() {
+export function Moments({ title }: { title: string }) {
   return (
     <section aria-labelledby="moments-title" className="py-12 md:py-24">
       <div className="mx-auto max-w-[1440px] md:px-12">
         <h2
           id="moments-title"
-          className="px-5 font-display text-5xl leading-[0.95] font-extrabold uppercase md:px-0 md:text-7xl"
+          className="section-title px-5 font-display text-5xl leading-[0.95] font-extrabold wrap-break-word uppercase md:px-0 md:text-7xl"
         >
-          On show
+          {title}
         </h2>
 
         {/* Phones get one row to swipe, with every photo the same height. */}

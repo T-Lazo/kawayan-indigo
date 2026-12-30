@@ -155,7 +155,7 @@ async function askForProducts(withFields: boolean) {
 }
 
 /** One entry of a list kept in Shopify, by field key. */
-export type Entry = Record<string, { value: string; image?: Photo }>;
+export type Entry = Record<string, { value: string; image?: Photo; images?: Photo[] }>;
 
 type ShopifyImage = { url: string; altText: string | null; width: number; height: number };
 
@@ -167,7 +167,8 @@ export async function getEntries(type: string): Promise<Entry[] | null> {
   "use cache";
   cacheLife("minutes");
 
-  type Field = { key: string; value: string | null; reference: { image?: ShopifyImage | null } | null };
+  type File = { image?: ShopifyImage | null };
+  type Field = { key: string; value: string | null; reference: File | null; references: { nodes: File[] } | null };
   try {
     const { metaobjects } = await storefront<{ metaobjects: { nodes: { fields: Field[] }[] } }>(
       `query Entries($type: String!, $photoWidth: Int!) {
@@ -176,20 +177,26 @@ export async function getEntries(type: string): Promise<Entry[] | null> {
             fields {
               key
               value
-              reference {
-                ... on MediaImage { image { url(transform: { maxWidth: $photoWidth }) altText width height } }
-              }
+              reference { ...Picture }
+              references(first: 20) { nodes { ...Picture } }
             }
           }
         }
+      }
+      fragment Picture on MediaImage {
+        image { url(transform: { maxWidth: $photoWidth }) altText width height }
       }`,
       { type, photoWidth: PHOTO_WIDTH },
     );
     return metaobjects.nodes.map(({ fields }) =>
       Object.fromEntries(
-        fields.map(({ key, value, reference }) => [
+        fields.map(({ key, value, reference, references }) => [
           key,
-          { value: value?.trim() ?? "", ...(reference?.image && { image: readPhoto(reference.image, "") }) },
+          {
+            value: value?.trim() ?? "",
+            ...(reference?.image && { image: readPhoto(reference.image, "") }),
+            ...(references && { images: references.nodes.flatMap(({ image }) => (image ? [readPhoto(image, "")] : [])) }),
+          },
         ]),
       ),
     );

@@ -165,6 +165,24 @@ export const products: Product[] = [
   },
 ];
 
+/** The Lookbook on the home page. Filled in under "Website texts" in Shopify, the photos there replace these. */
+export const lookbookPhotos = [
+  photo("DSCF3152.jpg", 2080, 3698, "Kawayan Indigo jeans on the street"),
+  photo("DSCF2932.jpg", 2080, 2600, "Two models in wide-leg jeans leaning against a dark wall"),
+  photo("DSCF2506.jpg", 2080, 3698, "Wide-leg jeans worn outside a shopfront"),
+  photo("DSCF2915-1.jpg", 2080, 3697, "Haligi-01 from the back and the front"),
+  photo("street-sitting.jpg", 1600, 900, "Close-up of wide-leg jeans on two people sitting on a stone wall"),
+  photo("DSCF2657-1.jpg", 2080, 3698, "Two people in wide-leg jeans walking past a brick building"),
+  photo("DSCF2926.jpg", 2080, 3697, "Haligi-01 worn by two models against a dark wall"),
+];
+
+/** Beside the three steps of How it's done. Each has its own box in Shopify. */
+export const stepPhotos = [
+  photo("DSCF4011.jpg", 2080, 3120, "Leather patch debossed with the carabao logo"),
+  photo("DSCF4009.jpg", 2080, 3120, "Coin pocket with copper rivets and gold stitching"),
+  photo("DSCF4013.jpg", 2080, 3120, "Binakol inside out: woven pocket bags and selvedge seams"),
+];
+
 /** Cents show only when there are some: €149, but €149.50. */
 export const formatPrice = (euros: number) =>
   new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", trailingZeroDisplay: "stripIfInteger" }).format(
