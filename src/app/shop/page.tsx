@@ -18,9 +18,7 @@ export default async function ShopPage() {
         <h1 className="font-display text-6xl leading-[0.88] font-black uppercase md:text-7xl min-[68.75rem]:text-8xl">
           Shop
         </h1>
-        <p className="font-label text-[15px] text-muted min-[68.75rem]:mt-4">
-          {products.length === 1 ? "1 style" : `${products.length} styles`}, made to order
-        </p>
+        <p className="font-label text-[15px] text-muted min-[68.75rem]:mt-4">Made to order, in your size.</p>
         <div aria-hidden className="bamboo">
           <div className="bamboo-tip" />
           <div className="bamboo-top" />
