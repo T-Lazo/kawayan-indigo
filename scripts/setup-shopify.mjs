@@ -1,13 +1,14 @@
 /**
  * Adds the boxes for the website's texts to a Shopify store: the website fields on every product, the
- * "Website texts" entry and the "Common questions" list. It is safe to run again. It only adds what is
- * missing and never changes anything someone typed.
+ * "Website texts" entry, and the "Common questions" and "The story so far" lists. It is safe to run again.
+ * It adds what is missing, keeps the names and help of the product boxes up to date, and never changes
+ * anything someone typed.
  *
  *   npm run setup:shopify -- my-store.myshopify.com
  *   npm run setup:shopify -- my-store.myshopify.com --with-texts
  *
- * With `--with-texts`, a new "Website texts" entry and an empty list of questions start with what the
- * site says today. Needs `SHOPIFY_CLIENT_ID` and `SHOPIFY_CLIENT_SECRET`, or a `SHOPIFY_ADMIN_TOKEN`.
+ * With `--with-texts`, new boxes and empty lists start with what the site says today.
+ * Needs `SHOPIFY_CLIENT_ID` and `SHOPIFY_CLIENT_SECRET`, or a `SHOPIFY_ADMIN_TOKEN`.
  */
 import { faqs } from "../src/lib/faq.ts";
 import { milestones } from "../src/lib/milestones.ts";
@@ -201,30 +202,60 @@ const say = (what, name) => console.log(`  ${what.padEnd(8)} ${name}`);
 async function addProductFields() {
   console.log("\nFields on every product");
   const { metafieldDefinitions } = await admin(
-    `query { metafieldDefinitions(first: 100, ownerType: PRODUCT, namespace: "website") { nodes { key access { storefront } } } }`,
+    `query {
+      metafieldDefinitions(first: 100, ownerType: PRODUCT, namespace: "website") {
+        nodes { key name description pinnedPosition type { name } access { storefront } }
+      }
+    }`,
   );
+  const owner = { namespace: "website", ownerType: "PRODUCT" };
   for (const field of productFields) {
     const found = metafieldDefinitions.nodes.find((d) => d.key === field.key);
-    const owner = { namespace: "website", ownerType: "PRODUCT", access };
+    let outcome = "there";
     if (!found) {
+      outcome = "added";
       await admin(
         `mutation Add($definition: MetafieldDefinitionInput!) {
           metafieldDefinitionCreate(definition: $definition) { userErrors { field message } }
         }`,
-        { definition: { ...field, ...owner, pin: true } },
+        { definition: { ...field, ...owner, access } },
       );
-    } else if (found.access.storefront !== access.storefront) {
-      await admin(
-        `mutation Open($definition: MetafieldDefinitionUpdateInput!) {
-          metafieldDefinitionUpdate(definition: $definition) { userErrors { field message } }
-        }`,
-        { definition: { key: field.key, ...owner } },
-      );
+    } else if (found.type.name !== field.type) {
+      outcome = "skipped";
+    } else if (found.name !== field.name || found.description !== field.description || found.access.storefront !== access.storefront) {
+      const { key, name, description } = field;
+      try {
+        await admin(
+          `mutation Refresh($definition: MetafieldDefinitionUpdateInput!) {
+            metafieldDefinitionUpdate(definition: $definition) { userErrors { field message } }
+          }`,
+          { definition: { key, name, description, ...owner, access } },
+        );
+        outcome = found.name === name ? "updated" : "renamed";
+      } catch (error) {
+        outcome = "refused";
+        console.error(`  Shopify didn't update "${found.name}": ${error.message}`);
+      }
     }
-    say(!found ? "added" : found.access.storefront === access.storefront ? "there" : "opened", field.name);
+    say(outcome, outcome === "renamed" ? `${found.name}, now ${field.name}` : field.name);
   }
+
+  // Shopify shows the last pinned field first, so they are pinned from the bottom up.
+  const places = productFields.map(({ key }) => metafieldDefinitions.nodes.find((d) => d.key === key)?.pinnedPosition ?? 0);
+  if (places.every((place, i) => place > (places[i + 1] ?? 0))) return;
+  const pin = (action, { key }) =>
+    admin(
+      `mutation Order($identifier: MetafieldDefinitionIdentifierInput!) {
+        metafieldDefinition${action}(identifier: $identifier) { userErrors { field message } }
+      }`,
+      { identifier: { ...owner, key } },
+    );
+  for (const field of productFields.filter((_, i) => places[i])) await pin("Unpin", field);
+  for (const field of productFields.toReversed()) await pin("Pin", field);
+  say("sorted", "The name comes first");
 }
 
+/** Returns the keys of the fields it added. */
 async function addType(definition) {
   console.log(`\n${definition.name}`);
   const { metaobjectDefinitionByType: found } = await admin(
@@ -240,20 +271,26 @@ async function addType(definition) {
       }`,
       { definition: { ...definition, access } },
     );
-    return say("added", `${definition.fieldDefinitions.length} boxes`);
+    say("added", `${definition.fieldDefinitions.length} boxes`);
+    return definition.fieldDefinitions.map((f) => f.key);
   }
   const missing = definition.fieldDefinitions.filter((f) => !found.fieldDefinitions.some((d) => d.key === f.key));
   if (missing.length || found.access.storefront !== access.storefront) {
+    // New fields go to the end, unless every field is listed in order. Naming one with only its key changes nothing in it.
+    const inOrder = definition.fieldDefinitions.map((f) => (missing.includes(f) ? { create: f } : { update: { key: f.key } }));
     await admin(
       `mutation Complete($id: ID!, $definition: MetaobjectDefinitionUpdateInput!) {
         metaobjectDefinitionUpdate(id: $id, definition: $definition) { userErrors { field message } }
       }`,
-      { id: found.id, definition: { access, fieldDefinitions: missing.map((create) => ({ create })) } },
+      { id: found.id, definition: { access, ...(missing.length && { fieldDefinitions: inOrder, resetFieldOrder: true }) } },
     );
   }
   for (const { name } of missing) say("added", name);
   say("there", `${definition.fieldDefinitions.length - missing.length} boxes`);
+  return missing.map((f) => f.key);
 }
+
+const asFields = (values) => Object.entries(values).map(([key, value]) => ({ key, value: String(value) }));
 
 const addEntry = (type, handle, values) =>
   admin(
@@ -264,7 +301,7 @@ const addEntry = (type, handle, values) =>
       metaobject: {
         type,
         ...(handle && { handle }),
-        fields: Object.entries(values).map(([key, value]) => ({ key, value: String(value) })),
+        fields: asFields(values),
       },
     },
   );
@@ -272,6 +309,15 @@ const addEntry = (type, handle, values) =>
 const firstEntry = async (type) =>
   (await admin(`query Any($type: String!) { metaobjects(type: $type, first: 1) { nodes { id } } }`, { type })).metaobjects
     .nodes[0];
+
+/** Fields that aren't named here keep what they say. */
+const fillIn = (id, values) =>
+  admin(
+    `mutation FillIn($id: ID!, $metaobject: MetaobjectUpdateInput!) {
+      metaobjectUpdate(id: $id, metaobject: $metaobject) { userErrors { field message } }
+    }`,
+    { id, metaobject: { fields: asFields(values) } },
+  );
 
 function todaysTexts() {
   const { headline, intro, introExtra, banner, titles, steps, about, contact, terms } = writtenTexts;
@@ -300,11 +346,16 @@ async function addList(type, name, entries) {
   say("added", `${entries.length} ${name.toLowerCase()}`);
 }
 
-async function addEntries() {
+async function addEntries(newKeys) {
   console.log("\nEntries");
-  if (!(await firstEntry("website_texts"))) {
+  const texts = await firstEntry("website_texts");
+  const newTexts = Object.entries(todaysTexts()).filter(([key]) => newKeys.includes(key));
+  if (!texts) {
     await addEntry("website_texts", "website-texts", withTexts ? todaysTexts() : {});
     say("added", withTexts ? "Website texts, with today's texts" : "Website texts, with empty boxes");
+  } else if (withTexts && newTexts.length) {
+    await fillIn(texts.id, Object.fromEntries(newTexts));
+    say("filled", `${newTexts.length} new boxes in Website texts, the rest left as it is`);
   } else {
     say("there", "Website texts, left as it is");
   }
@@ -335,8 +386,9 @@ try {
   token = await getToken();
   console.log(`Setting up ${store}`);
   await addProductFields();
-  for (const definition of types) await addType(definition);
-  await addEntries();
+  const newKeys = {};
+  for (const definition of types) newKeys[definition.type] = await addType(definition);
+  await addEntries(newKeys.website_texts);
   console.log("\nDone.\n");
 } catch (error) {
   console.error(`\nStopped: ${error.message}\nRunning it again carries on from here.\n`);

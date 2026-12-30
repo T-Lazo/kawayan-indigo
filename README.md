@@ -88,7 +88,7 @@ To add the boxes to a store, once:
 2. Set `SHOPIFY_CLIENT_ID` and `SHOPIFY_CLIENT_SECRET` in the terminal, never in a file. They only work when the app and the store belong to the same Shopify organization. Otherwise use a `SHOPIFY_ADMIN_TOKEN`.
 3. Run `npm run setup:shopify -- <store>.myshopify.com --with-texts`. This fills the new boxes with what the site says today. Leave out `--with-texts` to start with empty ones.
 
-It can be run again. It adds what is missing and leaves everything that was typed as it is.
+It can be run again, such as after an update that adds boxes. It adds what is missing, puts the product boxes in order, brings their names and help texts up to date, and leaves everything that was typed as it is. With `--with-texts` it fills only the boxes it has just added.
 
 The store's owner needs two bookmarks:
 
