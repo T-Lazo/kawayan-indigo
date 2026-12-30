@@ -186,7 +186,7 @@ body {
 /* Once the last pocket is sewn (2.55s), the added gold fades to leave the real thread in the photo. */
 .hero-photo[data-sewing] .hero-stitching {
   visibility: visible;
-  animation: hero-settle 2.8s 2.9s ease-in-out both;
+  animation: hero-settle 2s 2.9s ease-in-out both;
 }
 
 /*
@@ -251,7 +251,7 @@ body:has(.hero-only) > :not(main) {
 .hero-thread,
 .hero-ahead,
 .hero-gold,
-.hero-needle {
+.hero-glint {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -287,12 +287,21 @@ body:has(.hero-only) > :not(main) {
   opacity: 0.6;
 }
 
-/* A short glint that leads the thread. */
+/* The glint that leads the thread. It is dimmer on the marks without the extra gold, to suit their thread. */
 .hero-needle {
-  stroke: #ffd98a;
-  stroke-width: 7;
-  stroke-dasharray: 0.035 2;
+  --shine: 1;
   opacity: 0;
+}
+
+.hero-needle-dim {
+  --shine: 0.65;
+}
+
+/* `--dash` is the length of the stroke, and `--lead` is how far before the start of the line it sets off. */
+.hero-glint {
+  --lead: 0.06px;
+  stroke-dasharray: var(--dash) 4px;
+  stroke-dashoffset: calc(var(--dash) + var(--lead));
 }
 
 .hero-photo[data-sewing] :is(.hero-thread, .hero-gold) {
@@ -304,7 +313,11 @@ body:has(.hero-only) > :not(main) {
 }
 
 .hero-photo[data-sewing] .hero-needle {
-  animation: hero-needle cubic-bezier(0.45, 0, 0.35, 1) both;
+  animation: hero-needle linear both;
+}
+
+.hero-photo[data-sewing] .hero-glint {
+  animation: hero-glint cubic-bezier(0.45, 0, 0.35, 1) both;
 }
 
 @keyframes hero-sew {
@@ -326,18 +339,25 @@ body:has(.hero-only) > :not(main) {
   }
 }
 
+/* Fades in as the thread comes out of the denim, and out again as it stops. */
 @keyframes hero-needle {
-  from {
-    stroke-dashoffset: 0;
+  0%,
+  14% {
     opacity: 0;
   }
-  4%,
-  92% {
-    opacity: 1;
+  26%,
+  86% {
+    opacity: var(--shine);
   }
   to {
-    stroke-dashoffset: -0.965;
     opacity: 0;
+  }
+}
+
+/* Keeps the tip on the end of the thread. */
+@keyframes hero-glint {
+  to {
+    stroke-dashoffset: calc(var(--dash) - 1px);
   }
 }
 
@@ -387,6 +407,10 @@ body:has(.hero-only) > :not(main) {
 
   .hero-only .hero-photo[data-sewing] .hero-ahead {
     animation-name: teaser-ahead;
+  }
+
+  .hero-only .hero-glint {
+    --lead: 0.012px;
   }
 
   .hero-only .hero-photo[data-sewing] .hero-stitching {

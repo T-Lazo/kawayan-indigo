@@ -1,7 +1,7 @@
 "use client";
 
 import { getImageProps } from "next/image";
-import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 
 const ALT = "Stacked pairs of raw selvedge jeans showing gold pocket stitching";
 
@@ -19,7 +19,8 @@ const PHONE_BLUR =
 
 /**
  * The gold mark on each back pocket, in the photo's own pixels (3840 × 2560). `cover` is a patch of
- * plain denim placed at `box`, and the thread is uncovered along `path`. Times are in seconds.
+ * plain denim placed at `box`, and the thread is uncovered along `path`, which is `length` long. Times are
+ * in seconds.
  */
 export const marks = [
   {
@@ -29,6 +30,7 @@ export const marks = [
       {
         start: 0.25,
         duration: 2,
+        length: 1821,
         path: "M1443 985L1573 1004L1757 1024L1858 1041L1949 1047L1884 1042L1851 1042L1784 1057L1741 1076L1707 1103L1685 1135L1669 1169L1645 1244L1631 1272L1614 1296L1580 1326L1554 1340L1526 1348L1512 1348L1483 1342L1469 1336L1459 1325L1453 1310L1449 1273L1456 1240L1473 1214L1495 1195L1523 1178L1555 1165L1584 1158L1614 1154L1674 1155L1873 1178L1998 1187",
       },
     ],
@@ -40,9 +42,10 @@ export const marks = [
       {
         start: 0.75,
         duration: 0.95,
+        length: 949,
         path: "M2709 921L2840 871L3084 787L3184 745L3105 777L3080 793L3031 842L3006 880L2996 906L2994 920L2992 957L2996 991L3013 1063L3014 1088",
       },
-      { start: 1.7, duration: 0.6, path: "M2879 1051L2907 1011L2919 999L2960 972L3285 844" },
+      { start: 1.7, duration: 0.6, length: 464, path: "M2879 1051L2907 1011L2919 999L2960 972L3285 844" },
     ],
   },
   {
@@ -52,6 +55,7 @@ export const marks = [
       {
         start: 0.9,
         duration: 1.5,
+        length: 1633,
         path: "M671 1785L798 1623L910 1489L955 1427L926 1467L918 1482L906 1532L904 1566L911 1612L926 1652L1002 1777L1018 1820L1020 1855L1013 1888L1006 1901L983 1927L957 1941L930 1941L916 1937L903 1929L878 1908L869 1895L863 1881L860 1865L859 1834L869 1790L883 1762L951 1668L1001 1606L1102 1488",
       },
     ],
@@ -63,10 +67,33 @@ export const marks = [
       {
         start: 1.05,
         duration: 1.5,
+        length: 1852,
         path: "M2053 1720L2172 1769L2446 1894L2526 1928L2472 1904L2456 1899L2385 1898L2333 1906L2300 1917L2259 1938L2223 1969L2128 2066L2075 2103L2062 2109L2036 2112L2010 2106L1985 2091L1963 2069L1958 2053L1956 2035L1959 2019L1971 1991L1993 1969L2020 1953L2051 1940L2088 1935L2118 1938L2148 1945L2225 1967L2271 1987L2515 2109",
       },
     ],
   },
+];
+
+/**
+ * The glint that leads the thread: strokes that all end at its tip, as [length, width, opacity, color].
+ * The long thin ones build up a tail that fades into the thread. The short wide ones are a soft glow
+ * around a bright point, without the cost of a blur.
+ */
+const glint: [number, number, number, string][] = [
+  [240, 2.5, 0.12, "#f2b850"],
+  [195, 3, 0.13, "#f2b850"],
+  [155, 3.5, 0.15, "#f2b850"],
+  [118, 4, 0.17, "#f2b850"],
+  [85, 4.5, 0.2, "#ffd98a"],
+  [56, 5, 0.24, "#ffd98a"],
+  [32, 5.5, 0.3, "#ffd98a"],
+  [14, 6, 0.4, "#fff0c4"],
+  [0.1, 46, 0.035, "#f2b850"],
+  [0.1, 36, 0.045, "#f2b850"],
+  [0.1, 27, 0.06, "#f2b850"],
+  [0.1, 19, 0.09, "#ffd98a"],
+  [0.1, 13, 0.15, "#ffd98a"],
+  [0.1, 8, 0.95, "#fff0c4"],
 ];
 
 /**
@@ -178,13 +205,20 @@ export function HeroPhoto({
                   <path d={threads[0].path} pathLength={1} className="hero-gold" style={timing(threads[0])} />
                 )}
                 {threads.map((thread) => (
-                  <path
-                    key={thread.path}
-                    d={thread.path}
-                    pathLength={1}
-                    className="hero-needle"
-                    style={timing(thread)}
-                  />
+                  <g key={thread.path} className={i === 0 ? "hero-needle" : "hero-needle hero-needle-dim"} style={timing(thread)}>
+                    {glint.map(([length, width, opacity, color]) => (
+                      <path
+                        key={`${length} ${width}`}
+                        d={thread.path}
+                        pathLength={1}
+                        className="hero-glint"
+                        stroke={color}
+                        strokeWidth={width}
+                        opacity={opacity}
+                        style={{ ...timing(thread), "--dash": `${length / thread.length}px` } as CSSProperties}
+                      />
+                    ))}
+                  </g>
                 ))}
               </g>
             ))}
