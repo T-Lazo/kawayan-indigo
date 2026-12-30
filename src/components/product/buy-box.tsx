@@ -69,7 +69,7 @@ export function BuyBox({ product, terms }: { product: Product; terms: string[] }
         <OptionGroup label="Fit" values={options.fit} value={fit} onChange={setFit} disabled={!available} />
       )}
 
-      {options.tagMaxLength && (
+      {!!options.tagMaxLength && (
         <Field.Root disabled={!available} className="mt-7">
           <Field.Label className="font-label text-[15px] font-semibold">Name for your leather tag</Field.Label>
           <div className="mt-2.5 flex gap-3">

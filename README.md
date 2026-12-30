@@ -48,14 +48,35 @@ A title, a price and at least one photo are enough. The first photo is used on t
 
 | To set | In Shopify | Otherwise |
 |---|---|---|
-| Waist and inseam sizes | Options named `Waist` and `Inseam`, or tags such as `Waist: 32` | 30 to 38 and 28 to 32 |
-| Fit | An option named `Style`, or tags such as `Fit: Wide leg` | No choice of fit |
-| A name for the leather tag | The tag `Name tag` | Not asked for |
-| What the name means, the denim, how it fits, shrinkage, what the models wear, a quote | The website fields at the bottom of the product | Left out |
+| Waist and inseam sizes | Options named `Waist` and `Inseam`, the fields for waist and inseam sizes, or tags such as `Waist: 32` | 30 to 38 and 28 to 32 |
+| Fit | An option named `Style`, the field for fits, or tags such as `Fit: Wide leg` | No choice of fit |
+| A name for the leather tag | The field "Offer name on leather tag", or the tag `Name tag` | Not asked for |
+| What the name means, the denim, how it fits, shrinkage, what the models wear, a quote | The other website fields at the bottom of the product | Left out |
+
+Where there are several ways, the first one that is filled in counts. Only Shopify's own options have stock for each size.
+
+The website fields on a product, in the order Shopify shows them. "The original" is what `src/lib/products.ts` says about Binakol and Haligi-01.
+
+| Field | What it does | Example | When empty |
+|---|---|---|---|
+| Language (Ilocano · a weave) | In gold under the name | Ilocano · a weave | The original, or nothing |
+| Name: short meaning | On the shop page | A small bamboo house | The original, or the denim |
+| Name: full meaning | On the pair's page and About | The haligi is the post that holds up a house. | The original, or the short meaning |
+| Waist sizes (30, 32, 34) | Buttons on the pair's page, from 20 to 60 | 30, 32, 34 | Sizes from tags, or the usual ones |
+| Inseam sizes (28, 30, 32) | Buttons on the pair's page, from 20 to 42 | 28, 30, 32 | Sizes from tags, or the usual ones |
+| Fits (Straight Cut, Wide Leg) | Buttons on the pair's page | Straight Cut, Wide Leg | Fits from tags, the original, or no choice |
+| Offer name on leather tag | True asks for a name to stamp, False never asks | True | Only Haligi-01 and pairs tagged `Name tag` ask |
+| Denim (15oz selvedge) | Above the name | 15oz Japanese selvedge | The original, or the weight in the description |
+| How it fits (sits high) | In the size guide, one point per line | Sits high on the waist | The original, or nothing |
+| Shrinkage (such as 1–3%) | In the size guide | Expect 1–3% shrinkage on the first wash. | The original, or nothing |
+| Models wear (5'6, waist 28) | In the size guide, one person per line | Ana is 5'6 and wears waist 28. | The original, or nothing |
+| Your quote | Large, under the photos | My cleanest pair to date. | The original, or nothing |
+| Quote link (https://...) | "See the post" under the quote | https://www.instagram.com/p/abc | No link for a new quote |
+| Use Shopify photos and text | For Binakol and Haligi-01: name, photos and description come from Shopify | True | The site keeps its own |
 
 Gift cards, products whose type isn't jeans, and products without a photo or price stay off the site. So do products with other options, such as a colour. The server log says why.
 
-Binakol and Haligi-01 are written in `src/lib/products.ts`. A website field that is filled in replaces the written one. Their name, description and photos only come from Shopify once "Use Shopify's photos and description" is on, so copy the right ones into Shopify first.
+Binakol and Haligi-01 are written in `src/lib/products.ts`. A website field that is filled in replaces the written one. Their denim is also named in the list under "Details", which is part of the description. Their name, description and photos only come from Shopify once "Use Shopify photos and text" is on, so copy the right ones into Shopify first.
 
 ### Changing the texts in Shopify
 

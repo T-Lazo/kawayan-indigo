@@ -30,6 +30,16 @@ const line = (key, name, description, max) => ({
 });
 const text = (key, name, description) => ({ key, name, description, type: "multi_line_text_field" });
 const lines = (key, name, description) => ({ key, name, description, type: "list.single_line_text_field" });
+const sizes = (key, name, min, max, example, usual) => ({
+  key,
+  name,
+  description: `Buttons on the pair's page. Such as: ${example}. From ${min} to ${max}. Empty: sizes from tags, or ${usual}. Size options in Shopify come first.`,
+  type: "list.number_integer",
+  validations: [
+    { name: "min", value: String(min) },
+    { name: "max", value: String(max) },
+  ],
+});
 const title = (key, name, max = 24) => line(key, name, `Up to ${max} letters. Empty shows the original title.`, max);
 const picture = (key, name, description) => ({
   key,
@@ -50,20 +60,35 @@ const pictures = (key, name, description, max) => ({
   ],
 });
 
+// Names are cut after about 28 characters. They hold the example, because the product page doesn't show descriptions.
 const productFields = [
-  line("language", "Name: language", "Such as: Tagalog · a pillar"),
-  line("short_meaning", "Name: short meaning", "Shown under the name on the shop page."),
-  text("full_meaning", "Name: full meaning", "Shown on the product page and the About page."),
-  line("denim", "Denim", "Such as: 15oz Japanese selvedge"),
-  lines("how_it_fits", "How it fits", "One line for each point in the size guide."),
-  line("shrinkage", "Shrinkage", "Shown in the size guide."),
-  lines("models_wear", "What the models wear", "One line for each person in the photos."),
-  text("quote", "Your quote", "Your own words about this pair, shown large under the photos."),
-  { key: "quote_link", name: "Quote link", description: "The post the quote comes from.", type: "url" },
+  line("language", "Language (Ilocano · a weave)", "In gold under the name. Such as: Ilocano · a weave. Empty: Binakol and Haligi-01 keep theirs, other pairs show nothing."),
+  line("short_meaning", "Name: short meaning", "On the shop page. Such as: A small bamboo house. Empty: Binakol and Haligi-01 keep theirs, other pairs show the denim."),
+  text("full_meaning", "Name: full meaning", "On the pair's page and About. Such as: The haligi is the post that holds up a house. Empty: the original, or the short meaning."),
+  sizes("waist_sizes", "Waist sizes (30, 32, 34)", 20, 60, "30, 32, 34", "30 to 38"),
+  sizes("inseam_sizes", "Inseam sizes (28, 30, 32)", 20, 42, "28, 30, 32", "28 to 32"),
+  lines("fit_choices", "Fits (Straight Cut, Wide Leg)", "Buttons on the pair's page. Such as: Straight Cut, Wide Leg. Empty: Binakol and Haligi-01 keep theirs, other pairs have no choice unless tagged."),
+  {
+    key: "leather_tag_name",
+    name: "Offer name on leather tag",
+    description: "True asks the buyer for a name to stamp, such as Ana. False never asks. Empty: only Haligi-01 and pairs tagged Name tag ask.",
+    type: "boolean",
+  },
+  line("denim", "Denim (15oz selvedge)", "Above the name. Such as: 15oz Japanese selvedge. Empty: the original, or the weight in the description if there is one."),
+  lines("how_it_fits", "How it fits (sits high)", "In the size guide, one point per line. Such as: Sits high on the waist. Empty: the original, or nothing."),
+  line("shrinkage", "Shrinkage (such as 1–3%)", "In the size guide. Such as: Expect 1–3% shrinkage on the first wash. Empty: the original, or nothing."),
+  lines("models_wear", "Models wear (5'6, waist 28)", "In the size guide, one person per line. Such as: Ana is 5'6 and wears waist 28. Empty: the original, or nothing."),
+  text("quote", "Your quote", "Large, under the photos. Such as: My cleanest pair to date. Empty: Binakol keeps its quote, other pairs show none."),
+  {
+    key: "quote_link",
+    name: "Quote link (https://...)",
+    description: "Under the quote, as See the post. A full address, such as https://www.instagram.com/p/abc. Empty: a new quote has no link.",
+    type: "url",
+  },
   {
     key: "use_shopify_content",
-    name: "Use Shopify's photos and description",
-    description: "For Binakol and Haligi-01. While this is off, the site keeps its own name, photos and description for them.",
+    name: "Use Shopify photos and text",
+    description: "Only for Binakol and Haligi-01. True: name, photos and description come from Shopify. False or empty: the site keeps its own.",
     type: "boolean",
   },
 ];

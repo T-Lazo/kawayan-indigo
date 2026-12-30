@@ -27,7 +27,7 @@ async function storefront<T>(query: string, variables: Record<string, unknown>, 
 
 /**
  * What a choice on the site can be called in Shopify, as a product option or as a tag such as
- * "Fit: Wide leg". The first name is the one written on orders.
+ * "Fit: Wide leg". The first name is the one written on orders. The website fields come in between.
  */
 const CHOICES = {
   waist: ["Waist", "Waist size", "Size"],
@@ -37,6 +37,10 @@ const CHOICES = {
 
 /** The website fields a product can have. `scripts/setup-shopify.mjs` adds them to the store. */
 const FIELDS = [
+  "waist_sizes",
+  "inseam_sizes",
+  "fit_choices",
+  "leather_tag_name",
   "language",
   "short_meaning",
   "full_meaning",
@@ -52,7 +56,7 @@ const FIELDS = [
 /** As wide as the photos in `public/photos`. */
 const PHOTO_WIDTH = 2080;
 
-/** A product with the tag "Name tag" asks for a name to stamp on its leather tag. */
+/** Asks for a name to stamp on the leather tag, unless the website field says otherwise. */
 const NAME_TAG = /^name tag$/i;
 const NAME_TAG_LENGTH = 10;
 
@@ -238,20 +242,31 @@ function readListing(product: ShopifyProduct): Listing {
   const name = product.title.trim();
   const description = readLines(product.descriptionHtml);
   const price = Number(product.priceRange.minVariantPrice.amount);
+  const fields = Object.fromEntries(
+    metafields.flatMap((field) => (field?.value.trim() ? [[field.key, field.value.trim()]] : [])),
+  );
 
-  const choices = (names: string[]) => {
+  // Shopify's own options come first, because each has its own stock and has to match the cart.
+  const choices = (names: string[], field: string, isGood = (value: string) => value.length <= 100) => {
     const option = product.options.find((o) => names.some((n) => same(n, o.name)));
     if (option) return option.optionValues.map((v) => v.name);
+    const listed = readList(fields[field]).filter(isGood);
+    if (listed.length) return listed.filter((value, i) => listed.findIndex((other) => same(other, value)) === i);
     const tagged = tags.flatMap((tag) => {
       const [label, value] = tag.split(":");
       return value?.trim() && names.some((n) => same(n, label)) ? [value.trim()] : [];
     });
     return tagged.length ? tagged : undefined;
   };
-  const sizes = (names: string[]) => choices(names)?.map(Number).sort((a, b) => a - b);
-  const waist = sizes(CHOICES.waist);
-  const inseam = sizes(CHOICES.inseam);
-  const fit = choices(CHOICES.fit);
+  const sizes = (names: string[], field: string) => {
+    const found = choices(names, field, (value) => /^[1-9]\d$/.test(value));
+    return found && [...new Set(found.map(Number))].sort((a, b) => a - b);
+  };
+  const waist = sizes(CHOICES.waist, "waist_sizes");
+  const inseam = sizes(CHOICES.inseam, "inseam_sizes");
+  const fit = choices(CHOICES.fit, "fit_choices");
+  const asksForName = fields.leather_tag_name === "true" || tags.some((tag) => NAME_TAG.test(tag));
+  const neverAsks = fields.leather_tag_name === "false";
 
   return {
     handle: product.handle,
@@ -265,9 +280,9 @@ function readListing(product: ShopifyProduct): Listing {
       ...(waist && { waist }),
       ...(inseam && { inseam }),
       ...(fit && { fit }),
-      ...(tags.some((tag) => NAME_TAG.test(tag)) && { tagMaxLength: NAME_TAG_LENGTH }),
+      ...((asksForName || neverAsks) && { tagMaxLength: neverAsks ? 0 : NAME_TAG_LENGTH }),
     },
-    fields: Object.fromEntries(metafields.flatMap((field) => (field?.value.trim() ? [[field.key, field.value.trim()]] : []))),
+    fields,
     problem: findListingProblem(product, price, [...(waist ?? []), ...(inseam ?? [])]),
   };
 }
