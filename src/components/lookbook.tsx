@@ -7,7 +7,7 @@ import { moveRow } from "@/components/lookbook-motion";
 import { type Photo, photoStyle } from "@/lib/products";
 
 /** Sideways-scrolling row of photos. Swipe, scroll, drag, use the arrow keys, or step with the buttons. */
-export function Lookbook({ photos }: { photos: Photo[] }) {
+export function Lookbook({ title, photos }: { title: string; photos: Photo[] }) {
   const track = useRef<HTMLUListElement>(null);
   const step = useRef<(direction: 1 | -1) => void>(null);
   const [atStart, setAtStart] = useState(true);
@@ -43,10 +43,14 @@ export function Lookbook({ photos }: { photos: Photo[] }) {
   return (
     <section id="lookbook" aria-labelledby="lookbook-title" className="scroll-mt-(--header-h) pt-12 md:pt-24">
       <div className="mx-auto flex max-w-[1440px] items-end justify-between gap-4 px-5 md:px-12">
-        <h2 id="lookbook-title" className="font-display text-5xl leading-[0.95] font-extrabold uppercase md:text-7xl">
-          Lookbook
+        <h2
+          id="lookbook-title"
+          className="section-title min-w-0 font-display text-5xl leading-[0.95] font-extrabold wrap-break-word uppercase md:text-7xl"
+        >
+          {title}
         </h2>
-        <div className="hidden gap-2 md:flex">
+        {/* Nothing to step through when every photo already fits. */}
+        <div className={`hidden shrink-0 gap-2 ${atStart && atEnd ? "" : "md:flex"}`}>
           <button
             type="button"
             aria-label="Previous photo"
@@ -75,10 +79,10 @@ export function Lookbook({ photos }: { photos: Photo[] }) {
         aria-labelledby="lookbook-title"
         className="lookbook-track mt-8 flex cursor-grab snap-x gap-2 overflow-x-auto overscroll-x-contain select-none focus-visible:-outline-offset-2 active:cursor-grabbing md:mt-10 md:gap-3"
       >
-        {photos.map((img) => (
+        {photos.map((img, i) => (
           // Short enough that the heading and whole photos fit on one screen, hems and shoes included.
           <li
-            key={img.src}
+            key={i}
             className="relative h-[min(110vw,max(360px,calc(100svh-320px)),680px)] max-w-[88vw] shrink-0 snap-start"
             style={{ aspectRatio: `${img.width} / ${img.height}` }}
           >

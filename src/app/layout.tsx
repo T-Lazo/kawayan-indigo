@@ -39,7 +39,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${display.variable} ${sans.variable} ${label.variable} antialiased`}>
-      <body className="flex min-h-svh flex-col">
+      <body className="flex min-h-svh flex-col wrap-break-word">
         <a
           href="#main"
           className="sr-only z-50 bg-bone px-4 py-3 font-semibold text-night focus:not-sr-only focus:fixed focus:top-3 focus:left-3"

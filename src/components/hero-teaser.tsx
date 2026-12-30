@@ -69,7 +69,7 @@ export function HeroTeaser() {
   return (
     <section className="hero hero-only relative h-svh overflow-hidden" data-again={run > 0 || undefined}>
       <div key={run} className="contents">
-        <HeroPhoto delay={DELAY} pace={PACE}>
+        <HeroPhoto delay={DELAY} pace={PACE} blur={false}>
           <NeedleLight />
         </HeroPhoto>
       </div>

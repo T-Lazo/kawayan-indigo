@@ -6,6 +6,9 @@ import { flushSync } from "react-dom";
 import { PhotoViewer } from "@/components/product/photo-viewer";
 import { photoStyle, type Photo } from "@/lib/products";
 
+/** Full-length photos show their lower part, so the hems stay in view. A photo's own position wins. */
+const hems = ({ width, height }: Photo) => (height / width > 1.6 ? "50% 100%" : undefined);
+
 /**
  * Swipeable row on phones; on wider screens the first photo runs full width and the rest sit in pairs.
  * A lone photo at the end also runs full width, so the grid never ends on an empty slot.
@@ -60,7 +63,7 @@ export function Gallery({ images, name }: { images: Photo[]; name: string }) {
                     preload={i === 0}
                     fetchPriority={i === 0 ? "high" : undefined}
                     sizes={wide ? "(min-width: 768px) 55vw, 86vw" : "(min-width: 768px) 28vw, 86vw"}
-                    style={photoStyle(img)}
+                    style={photoStyle({ ...img, position: img.position ?? hems(img) })}
                     className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
                   />
                 </div>

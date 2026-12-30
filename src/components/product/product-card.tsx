@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ViewTransition } from "react";
+import { Fragment, ViewTransition } from "react";
 import { formatPrice, photoStyle, type Product } from "@/lib/products";
 
 /**
@@ -17,9 +17,11 @@ export function ProductCard({
   className?: string;
 }) {
   const { card } = product;
+  const language = product.meaning?.language;
+  const line = product.meaning?.gloss ?? product.weight;
 
   return (
-    <Link href={`/products/${product.handle}`} prefetch className={`group block ${className}`}>
+    <Link href={`/products/${product.handle}`} prefetch className={`group @container block ${className}`}>
       <div className="product-photo relative aspect-[4/5] overflow-hidden bg-night-2">
         <ViewTransition name={`photo-${product.handle}`} share="photo-grow" default="none">
           <div className="absolute inset-0 overflow-hidden">
@@ -42,12 +44,23 @@ export function ProductCard({
         </span>
       </div>
       <div className="flex items-start justify-between gap-6 pt-4">
-        <div>
-          <h2 className="font-display text-5xl leading-[0.95] font-extrabold uppercase">{product.name}</h2>
-          <p className="mt-1.5 font-label text-sm font-semibold text-thread">{product.meaning.language}</p>
-          <p className="mt-0.5 text-base leading-snug">{product.meaning.gloss}</p>
+        <div className="min-w-0">
+          {/* Smaller in narrow columns, so a long name doesn't run into the price. */}
+          <h2 className="font-display text-[min(3rem,14.5cqw)] leading-[0.95] font-extrabold uppercase">
+            {/* Short names with a hyphen, such as Haligi-01, stay on one line. */}
+            {product.name.split(" ").map((word, i) => (
+              <Fragment key={i}>
+                {i > 0 && " "}
+                {word.includes("-") && word.length <= 10 ? <span className="whitespace-nowrap">{word}</span> : word}
+              </Fragment>
+            ))}
+          </h2>
+          {language && <p className="mt-1.5 font-label text-sm font-semibold text-thread">{language}</p>}
+          {line && <p className={`text-base leading-snug ${language ? "mt-0.5" : "mt-1.5"}`}>{line}</p>}
         </div>
-        <p className="font-display text-4xl leading-[1.2] font-extrabold">{formatPrice(product.price)}</p>
+        <p className="font-display text-[min(2.25rem,11.5cqw)] leading-[1.2] font-extrabold">
+          {formatPrice(product.price)}
+        </p>
       </div>
     </Link>
   );

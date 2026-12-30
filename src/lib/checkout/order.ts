@@ -6,6 +6,7 @@ export type OrderLine = {
   handle: string;
   waist: number;
   inseam: number;
+  /** Empty when the style has no choice of fit. */
   fit: string;
   tag?: string;
   quantity: number;
@@ -50,7 +51,8 @@ export function findProblem(lines: OrderLine[], products: Product[]): Problem | 
     const tagFits = tagMaxLength
       ? !!line.tag && line.tag.length <= tagMaxLength && /^[\p{L}\p{N} ]+$/u.test(line.tag)
       : !line.tag;
-    if (!waist.includes(line.waist) || !inseam.includes(line.inseam) || !fit.includes(line.fit) || !tagFits) {
+    const fitFits = fit.length ? fit.includes(line.fit) : !line.fit;
+    if (!waist.includes(line.waist) || !inseam.includes(line.inseam) || !fitFits || !tagFits) {
       return { message: `${product.name} no longer comes with those options. Remove it and choose again.` };
     }
   }

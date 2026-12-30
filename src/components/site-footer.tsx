@@ -1,17 +1,11 @@
+import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { Newsletter } from "@/components/newsletter";
+import { getProducts } from "@/lib/catalogue";
 import { policies } from "@/lib/policies";
-import { products } from "@/lib/products";
 import { site } from "@/lib/site";
 
 const columns = [
-  {
-    title: "Shop",
-    links: [
-      { href: "/shop", label: "All jeans" },
-      ...products.map((p) => ({ href: `/products/${p.handle}`, label: p.name })),
-    ],
-  },
   {
     title: "Kawayan Indigo",
     links: [
@@ -28,6 +22,17 @@ const columns = [
 
 export async function SiteFooter() {
   "use cache";
+  // The footer is on every page, so it refreshes at the usual pace, not as often as prices do.
+  cacheLife("default");
+  const newest = (await getProducts()).slice(0, 5);
+  const shop = {
+    title: "Shop",
+    links: [
+      { href: "/shop", label: "All jeans" },
+      ...newest.map((p) => ({ href: `/products/${p.handle}`, label: p.name })),
+    ],
+  };
+
   return (
     <footer className="border-t border-rule">
       <div className="mx-auto max-w-[1440px] px-5 pt-12 md:px-12 md:pt-14">
@@ -45,7 +50,7 @@ export async function SiteFooter() {
             Instagram
           </a>
         </div>
-        {columns.map((col) => (
+        {[shop, ...columns].map((col) => (
           <nav key={col.title} aria-label={col.title} className="last-of-type:max-md:col-span-2">
             <h2 className="font-label text-sm font-semibold text-muted">{col.title}</h2>
             <ul
