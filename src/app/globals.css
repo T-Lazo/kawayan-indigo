@@ -146,7 +146,33 @@ body {
   object-position: 50% 40%;
 }
 
-/* Laid out exactly like the photo below it: `cover`, held 40% from the top. */
+/*
+ * The photo and its stitching, over the blurred copy. They fade in together once both are ready. If that
+ * never happens, the photo shows anyway, without the sewing.
+ */
+.hero-sharp {
+  opacity: 0;
+  animation: hero-reveal 0.4s 9s ease-out forwards;
+}
+
+/* The fade is only set here, so it can never run the other way while the page is loading. */
+.hero-photo[data-sewing] .hero-sharp {
+  opacity: 1;
+  transition: opacity 0.4s ease-out;
+  animation: none;
+}
+
+@media (scripting: none) {
+  .hero-sharp {
+    opacity: 1;
+    animation: none;
+  }
+}
+
+/*
+ * Laid out exactly like the photo below it: `cover`, held 40% from the top. Hidden until the photo is
+ * ready, so the plain denim is never seen on its own.
+ */
 .hero-stitching {
   position: absolute;
   top: 40%;
@@ -154,13 +180,13 @@ body {
   width: max(100cqw, 150cqh);
   aspect-ratio: 3 / 2;
   transform: translate(-50%, -40%);
-  /* If the photo never reports that it loaded, show the real stitching anyway. */
-  animation: hero-uncover 0s 9s forwards;
+  visibility: hidden;
 }
 
 /* Once the last pocket is sewn (2.55s), the added gold fades to leave the real thread in the photo. */
 .hero-photo[data-sewing] .hero-stitching {
-  animation: hero-settle 2.8s 2.9s ease-in-out both;
+  visibility: visible;
+  animation: hero-settle 2s 2.9s ease-in-out both;
 }
 
 /*
@@ -223,8 +249,9 @@ body:has(.hero-only) > :not(main) {
 }
 
 .hero-thread,
+.hero-ahead,
 .hero-gold,
-.hero-needle {
+.hero-glint {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -238,6 +265,20 @@ body:has(.hero-only) > :not(main) {
   stroke-dashoffset: 1.06;
 }
 
+/* Just the thread itself, so it stays whole where a later line crosses it. */
+.hero-sewn {
+  stroke-width: 12;
+}
+
+/* White in the mask keeps the plain denim over the line from the needle onwards. */
+.hero-ahead {
+  stroke: #fff;
+  stroke-width: 28;
+  stroke-linecap: butt;
+  stroke-dasharray: 2 2;
+  stroke-dashoffset: 0.06;
+}
+
 .hero-gold {
   stroke: #e0a53c;
   stroke-width: 5;
@@ -246,20 +287,37 @@ body:has(.hero-only) > :not(main) {
   opacity: 0.6;
 }
 
-/* A short glint that leads the thread. */
+/* The glint that leads the thread. It is dimmer on the marks without the extra gold, to suit their thread. */
 .hero-needle {
-  stroke: #ffd98a;
-  stroke-width: 7;
-  stroke-dasharray: 0.035 2;
+  --shine: 1;
   opacity: 0;
+}
+
+.hero-needle-dim {
+  --shine: 0.65;
+}
+
+/* `--dash` is the length of the stroke, and `--lead` is how far before the start of the line it sets off. */
+.hero-glint {
+  --lead: 0.06px;
+  stroke-dasharray: var(--dash) 4px;
+  stroke-dashoffset: calc(var(--dash) + var(--lead));
 }
 
 .hero-photo[data-sewing] :is(.hero-thread, .hero-gold) {
   animation: hero-sew cubic-bezier(0.45, 0, 0.35, 1) both;
 }
 
+.hero-photo[data-sewing] .hero-ahead {
+  animation: hero-ahead cubic-bezier(0.45, 0, 0.35, 1) both;
+}
+
 .hero-photo[data-sewing] .hero-needle {
-  animation: hero-needle cubic-bezier(0.45, 0, 0.35, 1) both;
+  animation: hero-needle linear both;
+}
+
+.hero-photo[data-sewing] .hero-glint {
+  animation: hero-glint cubic-bezier(0.45, 0, 0.35, 1) both;
 }
 
 @keyframes hero-sew {
@@ -271,18 +329,35 @@ body:has(.hero-only) > :not(main) {
   }
 }
 
-@keyframes hero-needle {
+/* Always one less than the thread's own offset, so the cover starts where the thread ends. */
+@keyframes hero-ahead {
   from {
-    stroke-dashoffset: 0;
-    opacity: 0;
-  }
-  4%,
-  92% {
-    opacity: 1;
+    stroke-dashoffset: 0.06;
   }
   to {
-    stroke-dashoffset: -0.965;
+    stroke-dashoffset: -1;
+  }
+}
+
+/* Fades in as the thread comes out of the denim, and out again as it stops. */
+@keyframes hero-needle {
+  0%,
+  14% {
     opacity: 0;
+  }
+  26%,
+  86% {
+    opacity: var(--shine);
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Keeps the tip on the end of the thread. */
+@keyframes hero-glint {
+  to {
+    stroke-dashoffset: calc(var(--dash) - 1px);
   }
 }
 
@@ -295,9 +370,9 @@ body:has(.hero-only) > :not(main) {
   }
 }
 
-@keyframes hero-uncover {
+@keyframes hero-reveal {
   to {
-    visibility: hidden;
+    opacity: 1;
   }
 }
 
@@ -328,6 +403,14 @@ body:has(.hero-only) > :not(main) {
   /* Slower than on the home page, so the thread keeps closer to the needle. */
   .hero-only .hero-photo[data-sewing] :is(.hero-thread, .hero-gold) {
     animation-name: teaser-sew;
+  }
+
+  .hero-only .hero-photo[data-sewing] .hero-ahead {
+    animation-name: teaser-ahead;
+  }
+
+  .hero-only .hero-glint {
+    --lead: 0.012px;
   }
 
   .hero-only .hero-photo[data-sewing] .hero-stitching {
@@ -493,6 +576,15 @@ body:has(.hero-only) > :not(main) {
   }
   to {
     stroke-dashoffset: 0;
+  }
+}
+
+@keyframes teaser-ahead {
+  from {
+    stroke-dashoffset: 0.012;
+  }
+  to {
+    stroke-dashoffset: -1;
   }
 }
 
