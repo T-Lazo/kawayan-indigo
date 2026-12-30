@@ -249,6 +249,7 @@ body:has(.hero-only) > :not(main) {
 }
 
 .hero-thread,
+.hero-ahead,
 .hero-gold,
 .hero-needle {
   fill: none;
@@ -262,6 +263,20 @@ body:has(.hero-only) > :not(main) {
   stroke-width: 46;
   stroke-dasharray: 1 2;
   stroke-dashoffset: 1.06;
+}
+
+/* Just the thread itself, so it stays whole where a later line crosses it. */
+.hero-sewn {
+  stroke-width: 12;
+}
+
+/* White in the mask keeps the plain denim over the line from the needle onwards. */
+.hero-ahead {
+  stroke: #fff;
+  stroke-width: 28;
+  stroke-linecap: butt;
+  stroke-dasharray: 2 2;
+  stroke-dashoffset: 0.06;
 }
 
 .hero-gold {
@@ -284,6 +299,10 @@ body:has(.hero-only) > :not(main) {
   animation: hero-sew cubic-bezier(0.45, 0, 0.35, 1) both;
 }
 
+.hero-photo[data-sewing] .hero-ahead {
+  animation: hero-ahead cubic-bezier(0.45, 0, 0.35, 1) both;
+}
+
 .hero-photo[data-sewing] .hero-needle {
   animation: hero-needle cubic-bezier(0.45, 0, 0.35, 1) both;
 }
@@ -294,6 +313,16 @@ body:has(.hero-only) > :not(main) {
   }
   to {
     stroke-dashoffset: 0;
+  }
+}
+
+/* Always one less than the thread's own offset, so the cover starts where the thread ends. */
+@keyframes hero-ahead {
+  from {
+    stroke-dashoffset: 0.06;
+  }
+  to {
+    stroke-dashoffset: -1;
   }
 }
 
@@ -354,6 +383,10 @@ body:has(.hero-only) > :not(main) {
   /* Slower than on the home page, so the thread keeps closer to the needle. */
   .hero-only .hero-photo[data-sewing] :is(.hero-thread, .hero-gold) {
     animation-name: teaser-sew;
+  }
+
+  .hero-only .hero-photo[data-sewing] .hero-ahead {
+    animation-name: teaser-ahead;
   }
 
   .hero-only .hero-photo[data-sewing] .hero-stitching {
@@ -519,6 +552,15 @@ body:has(.hero-only) > :not(main) {
   }
   to {
     stroke-dashoffset: 0;
+  }
+}
+
+@keyframes teaser-ahead {
+  from {
+    stroke-dashoffset: 0.012;
+  }
+  to {
+    stroke-dashoffset: -1;
   }
 }
 

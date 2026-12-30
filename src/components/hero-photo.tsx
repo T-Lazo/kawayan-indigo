@@ -156,15 +156,21 @@ export function HeroPhoto({
               <g key={cover}>
                 <mask id={`hero-thread-${i}`} maskUnits="userSpaceOnUse" x={x} y={y} width={width} height={height}>
                   <rect x={x} y={y} width={width} height={height} fill="#fff" />
-                  {threads.map((thread) => (
-                    <path
-                      key={thread.path}
-                      d={thread.path}
-                      pathLength={1}
-                      className="hero-thread"
-                      style={timing(thread)}
-                    />
-                  ))}
+                  {/*
+                    Clearing the denim along the thread also clears part of any line it crosses. So what is
+                    still to be sewn is covered again, and the thread that is already there stays clear.
+                  */}
+                  {["hero-thread", "hero-ahead", "hero-thread hero-sewn"].map((layer) =>
+                    threads.map((thread) => (
+                      <path
+                        key={layer + thread.path}
+                        d={thread.path}
+                        pathLength={1}
+                        className={layer}
+                        style={timing(thread)}
+                      />
+                    )),
+                  )}
                 </mask>
                 <image href={cover} x={x} y={y} width={width} height={height} mask={`url(#hero-thread-${i})`} />
                 {/* The clearest pocket gets a little extra gold while it is sewn, so the mark reads at a glance. */}
