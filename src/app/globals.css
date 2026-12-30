@@ -146,7 +146,33 @@ body {
   object-position: 50% 40%;
 }
 
-/* Laid out exactly like the photo below it: `cover`, held 40% from the top. */
+/*
+ * The photo and its stitching, over the blurred copy. They fade in together once both are ready. If that
+ * never happens, the photo shows anyway, without the sewing.
+ */
+.hero-sharp {
+  opacity: 0;
+  animation: hero-reveal 0.4s 9s ease-out forwards;
+}
+
+/* The fade is only set here, so it can never run the other way while the page is loading. */
+.hero-photo[data-sewing] .hero-sharp {
+  opacity: 1;
+  transition: opacity 0.4s ease-out;
+  animation: none;
+}
+
+@media (scripting: none) {
+  .hero-sharp {
+    opacity: 1;
+    animation: none;
+  }
+}
+
+/*
+ * Laid out exactly like the photo below it: `cover`, held 40% from the top. Hidden until the photo is
+ * ready, so the plain denim is never seen on its own.
+ */
 .hero-stitching {
   position: absolute;
   top: 40%;
@@ -154,12 +180,12 @@ body {
   width: max(100cqw, 150cqh);
   aspect-ratio: 3 / 2;
   transform: translate(-50%, -40%);
-  /* If the photo never reports that it loaded, show the real stitching anyway. */
-  animation: hero-uncover 0s 9s forwards;
+  visibility: hidden;
 }
 
 /* Once the last pocket is sewn (2.55s), the added gold fades to leave the real thread in the photo. */
 .hero-photo[data-sewing] .hero-stitching {
+  visibility: visible;
   animation: hero-settle 2.8s 2.9s ease-in-out both;
 }
 
@@ -295,9 +321,9 @@ body:has(.hero-only) > :not(main) {
   }
 }
 
-@keyframes hero-uncover {
+@keyframes hero-reveal {
   to {
-    visibility: hidden;
+    opacity: 1;
   }
 }
 

@@ -1,12 +1,21 @@
 "use client";
 
 import { getImageProps } from "next/image";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 
 const ALT = "Stacked pairs of raw selvedge jeans showing gold pocket stitching";
 
 /** Phones held upright show one pocket up close, so they load just that part of the photo. */
 const PHONE = "(max-width: 767px) and (max-aspect-ratio: 3/4)";
+
+/**
+ * Tiny blurred copies of the two photos (72 × 48 and 52 × 95), shown until the real one is ready. They
+ * were made with the covers below in place, so no gold mark shows early. Remake them if a photo changes.
+ */
+const BLUR =
+  "data:image/webp;base64,UklGRjoCAABXRUJQVlA4IC4CAAAQEACdASpIADAAPhEIgkChBiN/bQQAQS0gF7ajP5W22HIhsatkC0zSwSTZnzUC44QV7/2CSZLaGJUaIDclL3ofQc/rApdxKXdPS+eijPkEi+fBs8j09ZQOLRDl0fbFxHrRlhVlxs+xeOfeBvI89/2Mrm5V5s2LsMCOsuNz4U/Q6wYWzq8N8m+gAAD+//7ypHSFKwhMvTODXo3uYQQddfZyA+2HekmvYynBmePx+abadULyNSBfFajkCMFAYWxlS0js9ZSlQO4jKZhydJ2vffZoegmMMeGpFztpyqXc93qBEkQzpy2gGZKBC9Wu5DpqCcA43Jl0gcp3Xtx4NsrAAZPS6/f+NKkn3ISgO1XeraS/8zfKtxwCFJol3Tyg0MwELQVChhix/kTzuTv2hviYMSCyYQlJkd1ElIswj8Zzz9WlrPgN/JMJIXU/Qg0URXsa4z9FI4Vr6yStxU4iOMfo+7RhAJ/n/S8G3Jt1frIUKwwEoEEhq5rW5zZ9nDfo2sCxjCdDPBCKWFThtLNfC6X0s/6CmWg1nTeOjpfhCZoA7drOoqaa4uH6qBkvpf+YiwFOvivOnEKunL+KmGiecRn6BTGPUfLxoOQVR5S+QJ815dYRF4Iq15ZMByztuf4ikPxkverZdfzecghUqgvru0wCyJzzpIzexSzPuGSm+ruQDq029PyhtkzbpNniHbOA2cr8C+XrIraLVau+wweQcwFjce2UC0gHL0GSN2WyW49AAAA=";
+const PHONE_BLUR =
+  "data:image/webp;base64,UklGRvIBAABXRUJQVlA4IOYBAADQEwCdASo0AF8APhUIg0EhBSslhwQAUS0gGhELLbFhTCP54Z+3+HvbhlBK8D80Rezp8kylfj9cT0WViVixDNy4BNQtswh8FTqLPMnKDCKwK/cs+Mzte9fu3f8Gqk4Ti8HbYQusDg6erBb3P53ZNh9SJORJXuVWpXairxUZMkHEj5UtAUZ2ZU3RjzmdL+E35p32bzDL+apTc4KAO3hgNyZQdBQ2WwnHwAD+//7cV2Q82S9kNBZFiyVHBIQULrTaRBvsyNLpBNeUrPpkWP5pQzfB7MixoUcdhz2i3LqRV+NoF4aFzH258YvFzr9pS7uPFk8C5Es4USzF4gC1xnG9RqVCjRdYe5sngHYEoeD1zf+gIGywZJbIyNAcBMPVj/GJZWSntSFuTzp5RycSk4MLKVgiyMZjLcfeXLxYvOnN00mEAm7eLCWJZMfxmvE+AFnVlQ9kABXtI7KD4GsWl9y5oZGyUc2r7Ko06SlYxT5NOlVgX9lQ12pGc/gcWte8lNQzjaKphOTUSrB3gCBQAzCwib6vULeNNlhSM2Kr4QYfPjEJCdXuRIdjCeo2LiUJjo0xhYYxNgd0xhnFWIHmLH3eP4HV621mwhGowB1t22wqXsFImdQF4K1qQ8gjh2/cLVebABfF9QgAAAA=";
 
 /**
  * The gold mark on each back pocket, in the photo's own pixels (3840 × 2560). `cover` is a patch of
@@ -61,27 +70,51 @@ export const marks = [
 ];
 
 /**
- * The home page photo. Once it has loaded, the gold mark on each pocket sews itself in, one time.
+ * The home page photo. A blurred copy shows straight away, and the photo fades in over it once it is
+ * ready. Then the gold mark on each pocket sews itself in, one time.
  * This is the real stitching in the photo: plain denim covers it, then clears along the thread.
  * Afterwards everything added fades away, which leaves just the photo.
  * Visitors who prefer reduced motion see the photo as it is.
- * `delay` and `pace` hold back and stretch the sewing. `children` are laid over the photo, moving with it.
+ * `delay` and `pace` hold back and stretch the sewing. `blur` is off for a page that opens in the dark.
+ * `children` are laid over the photo, moving with it.
  */
-export function HeroPhoto({ delay = 0, pace = 1, children }: { delay?: number; pace?: number; children?: ReactNode }) {
+export function HeroPhoto({
+  delay = 0,
+  pace = 1,
+  blur = true,
+  children,
+}: {
+  delay?: number;
+  pace?: number;
+  blur?: boolean;
+  children?: ReactNode;
+}) {
   const img = useRef<HTMLImageElement>(null);
+  const sharp = useRef<HTMLDivElement>(null);
   const [sewing, setSewing] = useState(false);
   const timing = ({ start, duration }: { start: number; duration: number }) => ({
     animationDelay: `${delay + start * pace}s`,
     animationDuration: `${duration * pace}s`,
   });
 
+  /** Waits until the photo and its covers can be drawn at once, so the gold never shows before it is sewn. */
+  const begin = useCallback(async () => {
+    const covers = marks.map(({ cover }) => {
+      const image = new Image();
+      image.src = cover;
+      return image;
+    });
+    // An image that can't be decoded early still gets drawn, only later.
+    await Promise.allSettled([img.current, ...covers].map((image) => image?.decode()));
+    // If this took so long that the photo is already showing, leave it as it is.
+    if (blur && sharp.current && getComputedStyle(sharp.current).opacity !== "0") return;
+    setSewing(true);
+  }, [blur]);
+
   // The photo can finish loading before this code runs, in which case onLoad never fires.
   useEffect(() => {
-    const el = img.current;
-    if (!el?.complete) return;
-    const frame = requestAnimationFrame(() => setSewing(true));
-    return () => cancelAnimationFrame(frame);
-  }, []);
+    if (img.current?.complete && img.current.naturalWidth) begin();
+  }, [begin]);
 
   const { props: wide } = getImageProps({
     src: "/photos/hero-denim.jpg",
@@ -106,43 +139,51 @@ export function HeroPhoto({ delay = 0, pace = 1, children }: { delay?: number; p
   return (
     <div className="hero-photo absolute inset-0 overflow-hidden" data-sewing={sewing || undefined}>
       <div className="hero-scene">
-        <picture>
-          <source media={PHONE} srcSet={phone.srcSet} sizes={phone.sizes} />
-          {/* eslint-disable-next-line jsx-a11y/alt-text -- alt comes from getImageProps */}
-          <img {...wide} ref={img} onLoad={() => setSewing(true)} className="hero-image" />
-        </picture>
-        <svg aria-hidden viewBox="0 0 3840 2560" className="hero-stitching">
-          {marks.map(({ cover, box: [x, y, width, height], threads }, i) => (
-            <g key={cover}>
-              <mask id={`hero-thread-${i}`} maskUnits="userSpaceOnUse" x={x} y={y} width={width} height={height}>
-                <rect x={x} y={y} width={width} height={height} fill="#fff" />
+        {blur && (
+          <picture>
+            <source media={PHONE} srcSet={PHONE_BLUR} />
+            <img src={BLUR} alt="" decoding="sync" className="hero-image" />
+          </picture>
+        )}
+        <div ref={sharp} className={blur ? "hero-sharp" : undefined}>
+          <picture>
+            <source media={PHONE} srcSet={phone.srcSet} sizes={phone.sizes} />
+            {/* eslint-disable-next-line jsx-a11y/alt-text -- alt comes from getImageProps */}
+            <img {...wide} ref={img} onLoad={begin} className="hero-image" />
+          </picture>
+          <svg aria-hidden viewBox="0 0 3840 2560" className="hero-stitching">
+            {marks.map(({ cover, box: [x, y, width, height], threads }, i) => (
+              <g key={cover}>
+                <mask id={`hero-thread-${i}`} maskUnits="userSpaceOnUse" x={x} y={y} width={width} height={height}>
+                  <rect x={x} y={y} width={width} height={height} fill="#fff" />
+                  {threads.map((thread) => (
+                    <path
+                      key={thread.path}
+                      d={thread.path}
+                      pathLength={1}
+                      className="hero-thread"
+                      style={timing(thread)}
+                    />
+                  ))}
+                </mask>
+                <image href={cover} x={x} y={y} width={width} height={height} mask={`url(#hero-thread-${i})`} />
+                {/* The clearest pocket gets a little extra gold while it is sewn, so the mark reads at a glance. */}
+                {i === 0 && (
+                  <path d={threads[0].path} pathLength={1} className="hero-gold" style={timing(threads[0])} />
+                )}
                 {threads.map((thread) => (
                   <path
                     key={thread.path}
                     d={thread.path}
                     pathLength={1}
-                    className="hero-thread"
+                    className="hero-needle"
                     style={timing(thread)}
                   />
                 ))}
-              </mask>
-              <image href={cover} x={x} y={y} width={width} height={height} mask={`url(#hero-thread-${i})`} />
-              {/* The clearest pocket gets a little extra gold while it is sewn, so the mark reads at a glance. */}
-              {i === 0 && (
-                <path d={threads[0].path} pathLength={1} className="hero-gold" style={timing(threads[0])} />
-              )}
-              {threads.map((thread) => (
-                <path
-                  key={thread.path}
-                  d={thread.path}
-                  pathLength={1}
-                  className="hero-needle"
-                  style={timing(thread)}
-                />
-              ))}
-            </g>
-          ))}
-        </svg>
+              </g>
+            ))}
+          </svg>
+        </div>
         {children}
       </div>
     </div>
