@@ -7,14 +7,15 @@
  *   npm run setup:shopify -- my-store.myshopify.com
  *   npm run setup:shopify -- my-store.myshopify.com --with-texts
  *
- * With `--with-texts`, new boxes and empty lists start with what the site says today.
+ * With `--with-texts`, new boxes, empty lists and empty photo boxes start with what the site shows today.
  * Needs `SHOPIFY_CLIENT_ID` and `SHOPIFY_CLIENT_SECRET`, or a `SHOPIFY_ADMIN_TOKEN`.
  */
 import { faqs } from "../src/lib/faq.ts";
 import { milestones } from "../src/lib/milestones.ts";
+import { lookbookPhotos, stepPhotos } from "../src/lib/products.ts";
 import { writtenTexts } from "../src/lib/written-texts.ts";
+import { connect, sendPhotos, waitForPhotos } from "./shopify-admin.mjs";
 
-const API_VERSION = "2026-10";
 const [store, ...flags] = process.argv.slice(2);
 const withTexts = flags.includes("--with-texts");
 if (!/^[a-z0-9-]+\.myshopify\.com$/.test(store ?? "")) {
@@ -159,42 +160,8 @@ const types = [
   },
 ];
 
-async function getToken() {
-  const { SHOPIFY_ADMIN_TOKEN, SHOPIFY_CLIENT_ID, SHOPIFY_CLIENT_SECRET } = process.env;
-  if (SHOPIFY_ADMIN_TOKEN) return SHOPIFY_ADMIN_TOKEN;
-  if (!SHOPIFY_CLIENT_ID || !SHOPIFY_CLIENT_SECRET) {
-    throw new Error("Set SHOPIFY_CLIENT_ID and SHOPIFY_CLIENT_SECRET first, or SHOPIFY_ADMIN_TOKEN.");
-  }
-  const response = await fetch(`https://${store}/admin/oauth/access_token`, {
-    method: "POST",
-    body: new URLSearchParams({
-      grant_type: "client_credentials",
-      client_id: SHOPIFY_CLIENT_ID,
-      client_secret: SHOPIFY_CLIENT_SECRET,
-    }),
-    signal: AbortSignal.timeout(20_000),
-  });
-  if (!response.ok) throw new Error(`Shopify refused the app's ID and secret with status ${response.status}.`);
-  return (await response.json()).access_token;
-}
-
-let token;
-
-/** Asks the Admin API. Mutations here return one result each, with the problems Shopify found in it. */
-async function admin(query, variables) {
-  const response = await fetch(`https://${store}/admin/api/${API_VERSION}/graphql.json`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "X-Shopify-Access-Token": token },
-    body: JSON.stringify({ query, variables }),
-    signal: AbortSignal.timeout(20_000),
-  });
-  if (!response.ok) throw new Error(`Shopify answered with status ${response.status}.`);
-  const { data, errors } = await response.json();
-  if (errors?.length) throw new Error(errors.map((e) => e.message).join("; "));
-  const problems = Object.values(data).flatMap((result) => result?.userErrors ?? []);
-  if (problems.length) throw new Error(problems.map((e) => `${e.field?.join(".") ?? ""} ${e.message}`.trim()).join("; "));
-  return data;
-}
+/** Asks the Admin API, once signed in. */
+let admin;
 
 const access = { storefront: "PUBLIC_READ" };
 const say = (what, name) => console.log(`  ${what.padEnd(8)} ${name}`);
@@ -382,13 +349,108 @@ async function addEntries(newKeys) {
   );
 }
 
+const photoBoxes = [
+  {
+    key: "lookbook_photos",
+    title: "Lookbook: photos",
+    photos: lookbookPhotos.map((photo, i) => ({ ...photo, name: `kawayan-lookbook-${i + 1}.jpg` })),
+  },
+  ...stepPhotos.map((photo, i) => ({
+    key: `step_${i + 1}_photo`,
+    title: `How it's done ${i + 1}: photo`,
+    photos: [{ ...photo, name: `kawayan-step-${i + 1}.jpg` }],
+  })),
+];
+
+async function findEmptyBoxes() {
+  const { metaobjects } = await admin(
+    `query Texts($type: String!) { metaobjects(type: $type, first: 1) { nodes { id fields { key value } } } }`,
+    { type: "website_texts" },
+  );
+  if (!metaobjects.nodes.length) throw new Error("Shopify doesn't show the new Website texts entry yet.");
+  const [{ id, fields }] = metaobjects.nodes;
+  const filled = fields.filter(({ value }) => value && value !== "[]").map(({ key }) => key);
+  return { id, empty: photoBoxes.filter(({ key }) => !filled.includes(key)) };
+}
+
+/** Photos an earlier run uploaded but didn't get to put in a box. Shopify may have added to their names. */
+async function findUploaded(photos) {
+  const { files } = await admin(
+    `query Uploaded {
+      files(first: 250, query: "filename:kawayan*", sortKey: CREATED_AT, reverse: true) {
+        nodes { id alt fileStatus ... on MediaImage { image { url } } }
+      }
+    }`,
+  );
+  return photos.map(({ name, alt }) => {
+    const start = name.replace(".jpg", "");
+    const isSame = (url = "") => new RegExp(`/${start}(_[\\da-f-]{36})?\\.jpg(\\?|$)`).test(url);
+    return files.nodes.find((file) => file.fileStatus === "READY" && file.alt === alt && isSame(file.image?.url))?.id;
+  });
+}
+
+async function upload(photos) {
+  const ids = await findUploaded(photos);
+  const missing = photos.filter((_, i) => !ids[i]);
+  if (missing.length) {
+    const sources = await sendPhotos(admin, missing);
+    // Made in one go, so a stop before this leaves nothing behind. A name that is taken gets an addition.
+    const { fileCreate } = await admin(
+      `mutation AddFiles($files: [FileCreateInput!]!) {
+        fileCreate(files: $files) { files { id } userErrors { field message } }
+      }`,
+      {
+        files: missing.map(({ name, alt }, i) => ({
+          originalSource: sources[i],
+          filename: name,
+          alt,
+          contentType: "IMAGE",
+          duplicateResolutionMode: "APPEND_UUID",
+        })),
+      },
+    );
+    const made = fileCreate.files.map(({ id }) => id);
+    await waitForPhotos(admin, made);
+    for (const [i, id] of ids.entries()) ids[i] = id ?? made.shift();
+  }
+  return ids;
+}
+
+/** Puts the site's own photos in the photo boxes that are empty, so they can be moved and removed in Shopify. */
+async function addPhotos() {
+  console.log("\nPhotos");
+  const { empty } = await findEmptyBoxes();
+  if (!empty.length) return say("there", "Every photo box, left as it is");
+
+  const { currentAppInstallation } = await admin(`query Scopes { currentAppInstallation { accessScopes { handle } } }`);
+  if (!currentAppInstallation.accessScopes.some(({ handle }) => handle === "write_files")) {
+    return say("waiting", "The app is missing the write_files permission. Everything else is done. Add it, then run this again.");
+  }
+  for (const box of empty) {
+    try {
+      const ids = await upload(box.photos);
+      // Someone may have filled the box in the meantime.
+      const now = await findEmptyBoxes();
+      if (!now.empty.includes(box)) {
+        say("there", `${box.title}, left as it is`);
+        continue;
+      }
+      await fillIn(now.id, { [box.key]: box.key === "lookbook_photos" ? JSON.stringify(ids) : ids[0] });
+      say("filled", `${box.title}, with ${ids.length === 1 ? "today's photo" : `today's ${ids.length} photos`}`);
+    } catch (error) {
+      say("failed", `${box.title}: ${error.message} It stays empty, and running this again tries once more.`);
+    }
+  }
+}
+
 try {
-  token = await getToken();
+  admin = await connect(store);
   console.log(`Setting up ${store}`);
   await addProductFields();
   const newKeys = {};
   for (const definition of types) newKeys[definition.type] = await addType(definition);
   await addEntries(newKeys.website_texts);
+  if (withTexts) await addPhotos();
   console.log("\nDone.\n");
 } catch (error) {
   console.error(`\nStopped: ${error.message}\nRunning it again carries on from here.\n`);

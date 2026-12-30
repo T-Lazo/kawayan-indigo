@@ -84,11 +84,13 @@ Tags, website fields, website texts, common questions and the story so far can o
 
 To add the boxes to a store, once:
 
-1. Make an app for the store in Shopify's Dev Dashboard with the scopes `write_products`, `write_metaobject_definitions` and `write_metaobjects`, and install it.
+1. Make an app for the store in Shopify's Dev Dashboard with the scopes `write_products`, `write_metaobject_definitions`, `write_metaobjects` and `write_files`, and install it.
 2. Set `SHOPIFY_CLIENT_ID` and `SHOPIFY_CLIENT_SECRET` in the terminal, never in a file. They only work when the app and the store belong to the same Shopify organization. Otherwise use a `SHOPIFY_ADMIN_TOKEN`.
 3. Run `npm run setup:shopify -- <store>.myshopify.com --with-texts`. This fills the new boxes with what the site says today. Leave out `--with-texts` to start with empty ones.
 
 It can be run again, such as after an update that adds boxes. It adds what is missing, puts the product boxes in order, brings their names and help texts up to date, and leaves everything that was typed as it is. With `--with-texts` it fills only the boxes it has just added.
+
+Photo boxes work a little differently: with `--with-texts`, the site's own Lookbook and How it's done photos are uploaded into every photo box that is empty, so they can be moved, removed and added to in Shopify. A box with a photo in it is left alone. An empty one shows the site's own photos, so clearing it brings them back.
 
 The store's owner needs two bookmarks:
 
