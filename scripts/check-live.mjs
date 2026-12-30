@@ -79,7 +79,7 @@ async function startCheckout(styles) {
   }
   let answer;
   for (const { handle, name, price } of styles) {
-    for (const fit of ["Straight cut", "Wide leg"]) {
+    for (const fit of ["Straight cut", "Wide leg", ""]) {
       for (const tag of [undefined, "TEST"]) {
         const line = { id: "check", handle, waist: 32, inseam: 32, fit, tag, quantity: 1, price };
         const response = await get("/api/checkout", { method: "POST", body: JSON.stringify({ lines: [line] }) });

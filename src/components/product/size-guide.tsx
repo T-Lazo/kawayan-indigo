@@ -8,6 +8,7 @@ import type { Product } from "@/lib/products";
 /** Opens from the size buttons. It doesn't list finished measurements, because none are published yet. */
 export function SizeGuide({ product }: { product: Product }) {
   const { sizing, name } = product;
+  const fits = [...(sizing?.fit ?? []), sizing?.shrinkage].filter((line) => line !== undefined);
 
   return (
     <Drawer.Root swipeDirection="right">
@@ -49,18 +50,20 @@ export function SizeGuide({ product }: { product: Product }) {
                 </p>
               </section>
 
-              <section>
-                <h3 className="font-display text-2xl leading-none font-extrabold text-bone uppercase">
-                  How {name} fits
-                </h3>
-                <ul className="mt-3 space-y-2">
-                  {[...sizing.fit, sizing.shrinkage].map((line) => (
-                    <li key={line}>{line}</li>
-                  ))}
-                </ul>
-              </section>
+              {fits.length > 0 && (
+                <section>
+                  <h3 className="font-display text-2xl leading-none font-extrabold text-bone uppercase">
+                    How {name} fits
+                  </h3>
+                  <ul className="mt-3 space-y-2">
+                    {fits.map((line) => (
+                      <li key={line}>{line}</li>
+                    ))}
+                  </ul>
+                </section>
+              )}
 
-              {sizing.models && (
+              {sizing?.models && (
                 <section>
                   <h3 className="font-display text-2xl leading-none font-extrabold text-bone uppercase">
                     What the models wear

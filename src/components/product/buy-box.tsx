@@ -3,6 +3,7 @@
 import { Field } from "@base-ui/react/field";
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
+import Link from "next/link";
 import { useId, useState } from "react";
 import { useCart } from "@/components/cart/cart-context";
 import { SizeGuide } from "@/components/product/size-guide";
@@ -12,7 +13,7 @@ import { formatPrice, type Product } from "@/lib/products";
  * Made-to-order options, placed after the name and price. A sold-out product shows the same
  * options disabled so the sizing is still visible.
  */
-export function BuyBox({ product }: { product: Product }) {
+export function BuyBox({ product, terms }: { product: Product; terms: string[] }) {
   const { options, available } = product;
   const { add } = useCart();
   const [waist, setWaist] = useState<number | null>(null);
@@ -20,12 +21,12 @@ export function BuyBox({ product }: { product: Product }) {
   const [inseam, setInseam] = useState<number | null>(
     available && options.inseam.length === 1 ? options.inseam[0] : null,
   );
-  const [fit, setFit] = useState<string | null>(available ? options.fit[0] : null);
+  const [fit, setFit] = useState<string | null>(available ? (options.fit[0] ?? null) : null);
   const [tag, setTag] = useState("");
   const [tried, setTried] = useState(false);
 
   const cleanTag = tag.trim().toUpperCase();
-  const missing = [!waist && "a waist size", !inseam && "an inseam", !fit && "a fit", options.tagMaxLength && !cleanTag && "the name for your tag"].filter(
+  const missing = [!waist && "a waist size", !inseam && "an inseam", options.fit.length > 0 && !fit && "a fit", options.tagMaxLength && !cleanTag && "the name for your tag"].filter(
     Boolean,
   );
   // Only nag after a submit attempt, then update live as each choice is made.
@@ -39,7 +40,10 @@ export function BuyBox({ product }: { product: Product }) {
       return;
     }
     setTried(false);
-    add({ handle: product.handle, name: product.name, price: product.price, waist: waist!, inseam: inseam!, fit: fit!, ...(options.tagMaxLength && { tag: cleanTag }) });
+    add(
+      { handle: product.handle, name: product.name, price: product.price, waist: waist!, inseam: inseam!, fit: fit ?? "", photo: product.card, ...(options.tagMaxLength && { tag: cleanTag }) },
+      e.currentTarget.querySelector("[type=submit]")!.getBoundingClientRect(),
+    );
   }
 
   return (
@@ -61,9 +65,11 @@ export function BuyBox({ product }: { product: Product }) {
         onChange={setInseam}
         disabled={!available}
       />
-      <OptionGroup label="Fit" values={options.fit} value={fit} onChange={setFit} disabled={!available} />
+      {options.fit.length > 0 && (
+        <OptionGroup label="Fit" values={options.fit} value={fit} onChange={setFit} disabled={!available} />
+      )}
 
-      {options.tagMaxLength && (
+      {!!options.tagMaxLength && (
         <Field.Root disabled={!available} className="mt-7">
           <Field.Label className="font-label text-[15px] font-semibold">Name for your leather tag</Field.Label>
           <div className="mt-2.5 flex gap-3">
@@ -93,12 +99,15 @@ export function BuyBox({ product }: { product: Product }) {
       </p>
 
       {available ? (
-        <button
-          type="submit"
-          className="press mt-1 h-[58px] w-full border-[1.5px] border-bone bg-bone text-base font-semibold text-night hover:bg-white"
-        >
-          Add to bag · {formatPrice(product.price)}
-        </button>
+        <>
+          <button
+            type="submit"
+            className="press mt-1 h-[58px] w-full border-[1.5px] border-bone bg-bone text-base font-semibold text-night hover:bg-white"
+          >
+            Add to bag · {formatPrice(product.price)}
+          </button>
+          <OrderTerms terms={terms} />
+        </>
       ) : (
         <>
           <button
@@ -118,6 +127,35 @@ export function BuyBox({ product }: { product: Product }) {
         </>
       )}
     </form>
+  );
+}
+
+/** What to know before ordering. The first line stands out up to its first comma. */
+function OrderTerms({ terms: [making, ...others] }: { terms: string[] }) {
+  const [lead, ...rest] = making.split(",");
+  return (
+    <ul className="mt-5 space-y-1.5 font-label text-[15px] leading-snug text-muted">
+      <li>
+        <span className="font-semibold text-bone">{lead}</span>
+        {rest.length > 0 && `,${rest.join(",")}`}
+      </li>
+      {others.map((line, i) => (
+        <li key={i}>
+          {line}
+          {i === others.length - 1 && (
+            <>
+              {" "}
+              <Link
+                href="/policies/refund-policy"
+                className="whitespace-nowrap text-bone underline decoration-rule underline-offset-4 hover:decoration-bone"
+              >
+                Refund policy
+              </Link>
+            </>
+          )}
+        </li>
+      ))}
+    </ul>
   );
 }
 

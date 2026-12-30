@@ -7,3 +7,15 @@ export function BagIcon({ size = 22 }: { size?: number }) {
     </svg>
   );
 }
+
+/** Front of a parcel, with the tape drawn as stitching. */
+export function ParcelIcon({ width, height, className }: { width: number; height: number; className?: string }) {
+  const lid = Math.round(height * 0.24);
+  return (
+    <svg width={width} height={height} fill="none" stroke="currentColor" strokeWidth={2} aria-hidden className={className}>
+      <path d={`M1 ${lid}H${width - 1}`} />
+      <rect x={1} y={1} width={width - 2} height={height - 2} rx={1.5} />
+      <path d={`M${width / 2} 4.5V${height - 3}`} strokeLinecap="round" strokeDasharray="4 4.5" />
+    </svg>
+  );
+}

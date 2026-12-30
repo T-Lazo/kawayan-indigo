@@ -1,6 +1,7 @@
 /**
- * The styles, with their photos and wording. Price, stock and sizes here are used as they are until
- * Shopify is connected. After that they are only a fallback, see `catalogue.ts`.
+ * The styles we wrote up ourselves, with their photos and wording. They are used as they are until
+ * Shopify is connected. After that anything filled in there comes first, and styles that exist only in
+ * Shopify are added to these, see `catalogue.ts`.
  */
 
 import type { CSSProperties } from "react";
@@ -21,24 +22,27 @@ export type Product = {
   /** The handle in Shopify, when it isn't the same as ours. */
   shopifyHandle?: string;
   name: string;
-  weight: string;
+  /** The denim in a few words, such as "15oz Japanese selvedge". */
+  weight?: string;
   price: number;
   available: boolean;
-  meaning: { language: string; gloss: string; definition: string };
+  /** What the name means: its language, a short version for the shop page and a full one. */
+  meaning?: { language?: string; gloss?: string; definition?: string };
   description: string[];
   /** The maker's own words about this style, and the post they come from. */
-  quote?: { text: string; href: string };
+  quote?: { text: string; href?: string };
   options: {
     waist: number[];
     inseam: number[];
+    /** Empty when there is no choice of fit to show. */
     fit: string[];
     /** Set only on styles that offer a custom stamped tag. */
     tagMaxLength?: number;
   };
   /** What the size guide says about this style. */
-  sizing: {
+  sizing?: {
     fit: string[];
-    shrinkage: string;
+    shrinkage?: string;
     /** What the people in the photos wear, from the original listing. */
     models?: string[];
   };
@@ -159,6 +163,24 @@ export const products: Product[] = [
       photo("haligi-01-back.jpg", 1536, 1920, "Haligi-01 laid flat, back, with the leather patch"),
     ],
   },
+];
+
+/** The Lookbook on the home page. Filled in under "Website texts" in Shopify, the photos there replace these. */
+export const lookbookPhotos = [
+  photo("DSCF3152.jpg", 2080, 3698, "Kawayan Indigo jeans on the street"),
+  photo("DSCF2932.jpg", 2080, 2600, "Two models in wide-leg jeans leaning against a dark wall"),
+  photo("DSCF2506.jpg", 2080, 3698, "Wide-leg jeans worn outside a shopfront"),
+  photo("DSCF2915-1.jpg", 2080, 3697, "Haligi-01 from the back and the front"),
+  photo("street-sitting.jpg", 1600, 900, "Close-up of wide-leg jeans on two people sitting on a stone wall"),
+  photo("DSCF2657-1.jpg", 2080, 3698, "Two people in wide-leg jeans walking past a brick building"),
+  photo("DSCF2926.jpg", 2080, 3697, "Haligi-01 worn by two models against a dark wall"),
+];
+
+/** Beside the three steps of How it's done. Each has its own box in Shopify. */
+export const stepPhotos = [
+  photo("DSCF4011.jpg", 2080, 3120, "Leather patch debossed with the carabao logo"),
+  photo("DSCF4009.jpg", 2080, 3120, "Coin pocket with copper rivets and gold stitching"),
+  photo("DSCF4013.jpg", 2080, 3120, "Binakol inside out: woven pocket bags and selvedge seams"),
 ];
 
 /** Cents show only when there are some: €149, but €149.50. */

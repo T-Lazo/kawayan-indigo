@@ -3,13 +3,16 @@ import { ContactForm } from "@/components/contact-form";
 import { Faq } from "@/components/faq";
 import { PageHeading } from "@/components/page-heading";
 import { site } from "@/lib/site";
+import { getTexts } from "@/lib/texts";
 
 export const metadata: Metadata = {
   title: "Contact",
   description: "Questions about sizing, custom requests or an order? Get in touch with Kawayan Indigo.",
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const { contact } = await getTexts();
+
   return (
     <>
       <div className="mx-auto max-w-[1440px] px-5 pt-12 pb-24 md:px-12 md:pt-16">
@@ -18,8 +21,7 @@ export default function ContactPage() {
         <div className="mt-10 grid gap-14 md:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] md:gap-16">
           <div>
             <p className="max-w-[46ch] text-[clamp(1.25rem,2.4vw,1.625rem)] leading-snug text-bone">
-              Unsure about sizing or measurements? Get in touch before you order. Every pair is made for you, so
-              it&apos;s worth getting right.
+              {contact}
             </p>
             <div className="mt-10">
               {site.email ? (

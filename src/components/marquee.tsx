@@ -24,8 +24,8 @@ export function Marquee({ items }: { items: string[] }) {
               copy > 0 ? "motion-reduce:hidden" : "motion-reduce:shrink motion-reduce:flex-wrap"
             }`}
           >
-            {items.map((item) => (
-              <li key={item} className="flex items-center py-3 md:py-[18px] motion-reduce:py-2 md:motion-reduce:py-2">
+            {items.map((item, i) => (
+              <li key={i} className="flex items-center py-3 md:py-[18px] motion-reduce:py-2 md:motion-reduce:py-2">
                 <span className="px-7">{item}</span>
                 <span aria-hidden className="size-1.5 rotate-45 bg-thread" />
               </li>

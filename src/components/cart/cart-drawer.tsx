@@ -2,15 +2,18 @@
 
 import { Drawer } from "@base-ui/react/drawer";
 import { Cross1Icon, MinusIcon, PlusIcon } from "@radix-ui/react-icons";
+import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
 import { type CartLine, useCart } from "@/components/cart/cart-context";
+import { ParcelPile } from "@/components/cart/parcel-pile";
 import { useCheckout } from "@/components/cart/use-checkout";
-import { formatPrice } from "@/lib/products";
+import { ParcelIcon } from "@/components/icons";
+import { formatPrice, photoStyle, products } from "@/lib/products";
 
 /** `checkoutOpen` is off until the shop has somewhere to send orders. */
 export function CartDrawer({ checkoutOpen }: { checkoutOpen: boolean }) {
-  const { lines, removed, subtotal, open, setOpen, setQuantity, remove, undoRemove } = useCart();
+  const { lines, removed, subtotal, open, addedFrom, setOpen, setQuantity, remove, undoRemove } = useCart();
   const { busy, error, checkOut } = useCheckout(checkoutOpen);
   /** The line just put back, so keyboard focus can return to it. */
   const restored = useRef<string | null>(null);
@@ -57,89 +60,117 @@ export function CartDrawer({ checkoutOpen }: { checkoutOpen: boolean }) {
                 <Drawer.Description className="sr-only">
                   {lines.length} {lines.length === 1 ? "item" : "items"} in your bag
                 </Drawer.Description>
-                <ul className="flex-1 divide-y divide-rule overflow-y-auto overscroll-contain px-6">
-                  {rows.map((line) =>
-                    line === null ? (
-                      <li key="removed">
-                        <UndoRow name={removed!.line.name} onUndo={undo} />
-                      </li>
-                    ) : (
-                      <li key={line.id} className="py-6">
-                        <div className="flex items-start justify-between gap-4">
-                          <div>
-                            <p className="font-display text-2xl leading-none font-extrabold uppercase">{line.name}</p>
+                <div className="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain px-6">
+                  <ul className="divide-y divide-rule">
+                    {rows.map((line) =>
+                      line === null ? (
+                        <li key="removed">
+                          <UndoRow name={removed!.line.name} onUndo={undo} />
+                        </li>
+                      ) : (
+                        <li key={line.id} className="flex gap-4 py-6 max-[359px]:gap-3">
+                          <LinePhoto line={line} />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-start justify-between gap-4">
+                              <p className="min-w-0 font-display text-2xl leading-none font-extrabold uppercase">{line.name}</p>
+                              <p className="font-display text-2xl leading-none font-extrabold">
+                                {formatPrice(line.price * line.quantity)}
+                              </p>
+                            </div>
                             <p className="mt-2 font-label text-[15px] text-muted">
-                              Waist {line.waist} · Inseam {line.inseam} · {line.fit}
+                              Waist {line.waist} · Inseam {line.inseam}
+                              {line.fit && ` · ${line.fit}`}
                             </p>
                             {line.tag && (
                               <p className="font-label text-[15px] text-muted">
                                 Leather tag: <span className="text-bone">{line.tag}</span>
                               </p>
                             )}
+                            <div className="mt-4 flex items-center justify-between">
+                              <div className="flex items-center border border-rule">
+                                <button
+                                  type="button"
+                                  aria-label={`One fewer ${line.name}`}
+                                  onClick={() => setQuantity(line.id, line.quantity - 1)}
+                                  className="press inline-flex size-10 [--press:0.86] items-center justify-center"
+                                >
+                                  <MinusIcon />
+                                </button>
+                                <span aria-live="polite" className="w-8 text-center font-label">
+                                  {line.quantity}
+                                </span>
+                                <button
+                                  type="button"
+                                  aria-label={`One more ${line.name}`}
+                                  onClick={() => setQuantity(line.id, line.quantity + 1)}
+                                  className="press inline-flex size-10 [--press:0.86] items-center justify-center"
+                                >
+                                  <PlusIcon />
+                                </button>
+                              </div>
+                              <button
+                                type="button"
+                                ref={(el) => {
+                                  if (!el || restored.current !== line.id) return;
+                                  restored.current = null;
+                                  el.focus();
+                                }}
+                                onClick={() => remove(line.id)}
+                                className="font-label text-[15px] text-muted underline underline-offset-4 hover:text-bone"
+                              >
+                                Remove
+                              </button>
+                            </div>
                           </div>
-                          <p className="font-display text-2xl leading-none font-extrabold">
-                            {formatPrice(line.price * line.quantity)}
-                          </p>
-                        </div>
-                        <div className="mt-4 flex items-center justify-between">
-                          <div className="flex items-center border border-rule">
-                            <button
-                              type="button"
-                              aria-label={`One fewer ${line.name}`}
-                              onClick={() => setQuantity(line.id, line.quantity - 1)}
-                              className="press inline-flex size-10 [--press:0.86] items-center justify-center"
-                            >
-                              <MinusIcon />
-                            </button>
-                            <span aria-live="polite" className="w-8 text-center font-label">
-                              {line.quantity}
-                            </span>
-                            <button
-                              type="button"
-                              aria-label={`One more ${line.name}`}
-                              onClick={() => setQuantity(line.id, line.quantity + 1)}
-                              className="press inline-flex size-10 [--press:0.86] items-center justify-center"
-                            >
-                              <PlusIcon />
-                            </button>
-                          </div>
-                          <button
-                            type="button"
-                            ref={(el) => {
-                              if (!el || restored.current !== line.id) return;
-                              restored.current = null;
-                              el.focus();
-                            }}
-                            onClick={() => remove(line.id)}
-                            className="font-label text-[15px] text-muted underline underline-offset-4 hover:text-bone"
-                          >
-                            Remove
-                          </button>
-                        </div>
-                      </li>
-                    ),
-                  )}
-                </ul>
-                <div className="border-t border-rule px-6 pt-5 pb-7">
+                        </li>
+                      ),
+                    )}
+                  </ul>
+                  {/* The logo's carabao with the order. It only shows when the list leaves it room, and walks while checkout opens. */}
+                  <div className="flex flex-1 flex-col items-center justify-end [container-type:size]">
+                    <div
+                      aria-hidden
+                      data-busy={busy || undefined}
+                      className="parcel-run hidden items-end [@container(min-height:130px)]:flex"
+                    >
+                      <ParcelPile from={addedFrom} />
+                      <div className="carabao" />
+                    </div>
+                  </div>
+                </div>
+                <div className="border-t border-rule px-6 pt-5 pb-[18px]">
                   <div className="flex items-baseline justify-between">
                     <span className="font-label text-[15px] text-muted">Subtotal</span>
                     <span className="font-display text-3xl font-extrabold">{formatPrice(subtotal)}</span>
                   </div>
-                  <p className="mt-1 font-label text-sm text-muted">Shipping is worked out at checkout.</p>
                   <p role="alert" className="font-label text-[15px] font-semibold text-[#e8b4a0] not-empty:mt-4">
                     {error}
                   </p>
                   <button
                     type="button"
                     disabled={!checkoutOpen || busy}
-                    onClick={checkOut}
-                    className="press mt-5 h-[54px] w-full border-[1.5px] border-bone bg-bone text-[15px] font-semibold text-night enabled:hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
+                    onClick={() => {
+                      navigator.vibrate?.(12);
+                      checkOut();
+                    }}
+                    data-busy={busy || undefined}
+                    className="patch-button mt-5 h-[54px] w-full text-[15px] font-semibold text-night"
                   >
+                    {checkoutOpen && <Seam />}
                     {busy ? "Opening checkout…" : "Checkout"}
                   </button>
                   {!checkoutOpen && (
                     <p className="mt-2 text-center font-label text-sm text-muted">Checkout isn&apos;t connected yet.</p>
                   )}
+                  {/* Two short lines, so the badge Netlify puts in the corner of the screen fits beside them. */}
+                  <div className="mt-5 flex h-[38px] items-center gap-2.5">
+                    <ParcelIcon width={38} height={34} className="hidden shrink-0 text-thread min-[385px]:block" />
+                    <p className="font-label text-sm leading-tight text-muted max-[340px]:text-xs">
+                      Shipping added
+                      <br />
+                      at checkout.
+                    </p>
+                  </div>
                 </div>
               </>
             )}
@@ -147,6 +178,29 @@ export function CartDrawer({ checkoutOpen }: { checkoutOpen: boolean }) {
         </Drawer.Viewport>
       </Drawer.Portal>
     </Drawer.Root>
+  );
+}
+
+/** The shop photo of the jeans. The name beside it already says which pair it is, so it has no alt text. */
+function LinePhoto({ line }: { line: CartLine }) {
+  const card = line.photo ?? products.find((p) => p.handle === line.handle)?.card;
+  if (!card) return null;
+  return (
+    <div className="relative h-[110px] w-[88px] shrink-0 overflow-hidden bg-night-2 max-[359px]:h-20 max-[359px]:w-16">
+      <Image src={card.src} alt="" fill sizes="88px" style={photoStyle(card)} className="object-cover" />
+    </div>
+  );
+}
+
+/** Gold thread sewn around the button when the bag opens. It keeps moving while checkout is on its way. */
+function Seam() {
+  return (
+    <svg aria-hidden className="seam-line">
+      <mask id="checkout-seam">
+        <rect pathLength={1} />
+      </mask>
+      <rect mask="url(#checkout-seam)" />
+    </svg>
   );
 }
 
