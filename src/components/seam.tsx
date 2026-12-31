@@ -149,7 +149,7 @@ function plan(root: HTMLElement) {
     [sun.x - SUN_RING, sun.y, 270],
   );
 
-  return { points, sun, cream: [how, care], height: origin.height };
+  return { points, sun, cream: [care], height: origin.height };
 }
 
 /** The curve between two points, as an SVG path. */

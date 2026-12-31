@@ -49,7 +49,7 @@ export function Newsletter() {
             />
             <button
               type="submit"
-              className="press h-[54px] shrink-0 border-[1.5px] border-bone bg-bone px-6 text-[15px] font-semibold text-night hover:bg-white md:px-8"
+              className="press h-[54px] shrink-0 border-[1.5px] border-thread bg-thread px-6 text-[15px] font-semibold text-night hover:border-thread-light hover:bg-thread-light md:px-8"
             >
               Subscribe
             </button>

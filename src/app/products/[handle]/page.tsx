@@ -117,7 +117,7 @@ async function ProductView({ params }: { params: PageProps<"/products/[handle]">
             {product.meaning && (
               <div className="mt-5">
                 {product.meaning.language && (
-                  <p className="font-label text-sm font-semibold text-thread">{product.meaning.language}</p>
+                  <p className="font-label text-[17px] font-semibold text-bone">{product.meaning.language}</p>
                 )}
                 {meaning && <p className="mt-1.5 max-w-[42ch] text-xl leading-snug">{meaning}</p>}
               </div>

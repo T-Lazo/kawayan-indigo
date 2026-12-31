@@ -14,7 +14,7 @@ export default function NotFound() {
       </p>
       <Link
         href="/shop"
-        className="press mt-10 inline-flex h-[54px] items-center border-[1.5px] border-bone bg-bone px-7 text-[15px] font-semibold text-night hover:bg-white"
+        className="press mt-10 inline-flex h-[54px] items-center border-[1.5px] border-thread bg-thread px-7 text-[15px] font-semibold text-night hover:border-thread-light hover:bg-thread-light"
       >
         Shop the jeans
       </Link>

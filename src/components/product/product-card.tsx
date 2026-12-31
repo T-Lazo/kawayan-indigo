@@ -55,7 +55,7 @@ export function ProductCard({
               </Fragment>
             ))}
           </h2>
-          {language && <p className="mt-1.5 font-label text-sm font-semibold text-thread">{language}</p>}
+          {language && <p className="mt-1.5 font-label text-sm font-semibold text-bone">{language}</p>}
           {line && <p className={`text-base leading-snug ${language ? "mt-0.5" : "mt-1.5"}`}>{line}</p>}
         </div>
         <p className="font-display text-[min(2.25rem,11.5cqw)] leading-[1.2] font-extrabold">
