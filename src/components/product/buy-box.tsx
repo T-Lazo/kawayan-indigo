@@ -102,7 +102,7 @@ export function BuyBox({ product, terms }: { product: Product; terms: string[] }
         <>
           <button
             type="submit"
-            className="press mt-1 h-[58px] w-full border-[1.5px] border-bone bg-bone text-base font-semibold text-night hover:bg-white"
+            className="press mt-1 h-[58px] w-full border-[1.5px] border-thread bg-thread text-base font-semibold text-night hover:border-thread-light hover:bg-thread-light"
           >
             Add to bag · {formatPrice(product.price)}
           </button>
@@ -134,9 +134,9 @@ export function BuyBox({ product, terms }: { product: Product; terms: string[] }
 function OrderTerms({ terms: [making, ...others] }: { terms: string[] }) {
   const [lead, ...rest] = making.split(",");
   return (
-    <ul className="mt-5 space-y-1.5 font-label text-[15px] leading-snug text-muted">
+    <ul className="mt-5 space-y-1.5 font-label text-[17px] leading-snug text-bone">
       <li>
-        <span className="font-semibold text-bone">{lead}</span>
+        <span className="font-semibold">{lead}</span>
         {rest.length > 0 && `,${rest.join(",")}`}
       </li>
       {others.map((line, i) => (

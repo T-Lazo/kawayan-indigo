@@ -63,7 +63,7 @@ export default async function Home() {
                 <div className="grid gap-3 md:flex">
                   <Link
                     href="/shop"
-                    className="press inline-flex h-[54px] items-center justify-center border-[1.5px] border-bone bg-bone px-8 text-[15px] font-semibold text-night hover:bg-white"
+                    className="press inline-flex h-[54px] items-center justify-center border-[1.5px] border-thread bg-thread px-8 text-[15px] font-semibold text-night hover:border-thread-light hover:bg-thread-light"
                   >
                     Shop
                   </Link>
@@ -88,7 +88,7 @@ export default async function Home() {
 
         <ProductRow products={newest} />
 
-        <section data-seam="how" className="bg-bone-2 py-12 text-night md:py-24">
+        <section data-seam="how" className="bg-denim py-12 md:py-24">
           <div className="mx-auto max-w-[1440px] px-5 md:px-12">
             <h2 className="section-title font-display text-[clamp(60px,8vw,88px)] leading-[0.9] font-black text-balance wrap-break-word uppercase">
               {titles.how}
@@ -111,7 +111,7 @@ export default async function Home() {
                   <h3 className="min-w-0 self-end font-display text-2xl leading-none font-extrabold uppercase md:mt-2 md:text-[28px] md:leading-none">
                     {step.title}
                   </h3>
-                  <p className="mt-1.5 max-w-[34ch] min-w-0 self-start text-base leading-snug text-ink-soft md:mt-2 md:text-[17px] md:leading-relaxed">
+                  <p className="mt-1.5 max-w-[34ch] min-w-0 self-start text-base leading-snug md:mt-2 md:text-[17px] md:leading-relaxed">
                     {step.text}
                   </p>
                 </li>
